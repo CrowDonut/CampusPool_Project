@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusPool — Verified College Commute</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 900: '#064e3b' }
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+            'float': '0 10px 40px -10px rgba(16, 185, 129, 0.15)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #FAFAFA; color: #111827; }
+    /* Smooth entrance animations */
+    .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    /* Modern card hover effects */
+    .ride-card { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+    .ride-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.08); border-color: #10b981; }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #D1D5DB; }
+
+    /* Map Route Animation */
+    .map-edge-active { stroke-dasharray: 8 5; animation: routeFlow 1s linear infinite; }
+    @keyframes routeFlow { to { stroke-dashoffset: -26; } }
+
+    /* Hide standard inputs for toggle switches */
+    .toggle-checkbox:checked { right: 0; border-color: #059669; }
+    .toggle-checkbox:checked + .toggle-label { background-color: #059669; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-brand-500 selection:text-white antialiased">
+
+  <!-- ========================================================================= -->
+  <!-- 1. CLEAN AUTHENTICATION GATE (LOGIN & SIGN UP)                            -->
+  <!-- ========================================================================= -->
+  <div id="authGateOverlay" class="fixed inset-0 z-50 bg-gray-900/40 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-[2rem] max-w-5xl w-full overflow-hidden shadow-2xl flex flex-col md:flex-row my-auto border border-white/20">
+      
+      <!-- Left Branding Panel -->
+      <div class="md:w-5/12 bg-brand-900 text-white p-10 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjIiIGZpbGw9IiNmZmYiLz48L3N2Zz4=')]"></div>
+        
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-10">
+            <div class="w-10 h-10 rounded-2xl bg-brand-500 flex items-center justify-center text-white shadow-float">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 17a2 2 0 100 4 2 2 0 000-4zm8 0a2 2 0 100 4 2 2 0 000-4zM5 17H3v-6l2-5h11l3 5v6h-2m-9 0h6M5 11h14" /></svg>
+            </div>
+            <span class="font-extrabold text-2xl tracking-tight text-white">Campus<span class="text-brand-400">Pool</span></span>
+          </div>
+
+          <h2 class="text-3xl font-bold tracking-tight leading-tight mb-4">Your campus commute, simplified.</h2>
+          <p class="text-brand-100/80 font-medium text-sm leading-relaxed mb-8">
+            Join verified students and faculty. Share rides, split fares automatically, and travel safely with people you know.
+          </p>
+
+          <div class="space-y-4">
+            <div class="flex items-center gap-3 bg-white/10 rounded-2xl p-3 backdrop-blur-sm">
+              <div class="w-8 h-8 rounded-full bg-brand-500/30 flex items-center justify-center text-brand-300">✓</div>
+              <span class="text-sm font-medium text-brand-50">Verified VIT Members Only</span>
+            </div>
+            <div class="flex items-center gap-3 bg-white/10 rounded-2xl p-3 backdrop-blur-sm">
+              <div class="w-8 h-8 rounded-full bg-brand-500/30 flex items-center justify-center text-brand-300">✓</div>
+              <span class="text-sm font-medium text-brand-50">Women-Only & Cohort Filters</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Form Area -->
+      <div class="md:w-7/12 p-8 md:p-12 bg-white relative">
+        <div class="flex bg-gray-100 rounded-xl p-1 mb-8 w-fit mx-auto">
+          <button type="button" id="authTabLogin" onclick="switchAuthMode('login')" class="px-6 py-2 rounded-lg text-sm font-bold bg-white text-gray-900 shadow-sm transition">Sign In</button>
+          <button type="button" id="authTabSignup" onclick="switchAuthMode('signup')" class="px-6 py-2 rounded-lg text-sm font-bold text-gray-500 hover:text-gray-900 transition">Register ID</button>
+        </div>
+
+        <div id="authErrorBanner" class="hidden mb-6 p-4 rounded-xl bg-red-50 text-sm font-semibold text-red-600 border border-red-100 text-center"></div>
+
+        <!-- SIGN IN FORM -->
+        <form id="loginForm" class="space-y-5 fade-in max-w-sm mx-auto">
+          <div class="text-center mb-6">
+            <h3 class="text-xl font-bold text-gray-900">Welcome back</h3>
+            <p class="text-sm text-gray-500 mt-1">Enter your details to access the pool</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">College PRN or Email</label>
+            <input id="loginIdentifier" type="text" required placeholder="e.g., 124108" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Password</label>
+            <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 outline-none transition" />
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-gray-900 hover:bg-black text-white font-bold text-sm shadow-lg transition mt-2">Sign In</button>
+          
+          <div class="mt-8 border-t border-gray-100 pt-6">
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 text-center">Quick Test Accounts</p>
+            <div id="quickAccountsList" class="flex flex-wrap justify-center gap-2"></div>
+          </div>
+        </form>
+
+        <!-- SIGN UP FORM -->
+        <form id="signupForm" class="space-y-4 hidden fade-in">
+          <div class="text-center mb-6">
+            <h3 class="text-xl font-bold text-gray-900">Create Campus ID</h3>
+            <p class="text-sm text-gray-500 mt-1">Takes 30 seconds to join</p>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-500 mb-1.5">Full Name</label>
+              <input id="regName" type="text" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:bg-white focus:border-brand-500 outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-500 mb-1.5">PRN Number</label>
+              <input id="regPrn" type="number" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:bg-white focus:border-brand-500 outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-500 mb-1.5">VIT Email</label>
+              <input id="regEmail" type="email" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:bg-white focus:border-brand-500 outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-500 mb-1.5">Password</label>
+              <input id="regPassword" type="password" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:bg-white focus:border-brand-500 outline-none transition" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-3 pt-2">
+            <div class="col-span-1">
+              <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Role</label>
+              <select id="regRole" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-2 text-xs font-semibold outline-none"><option>Student</option><option>Faculty</option></select>
+            </div>
+            <div class="col-span-1">
+              <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Dept</label>
+              <select id="regDept" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-2 text-xs font-semibold outline-none"><option>CS</option><option>IT</option><option>ENTC</option></select>
+            </div>
+            <div class="col-span-1">
+              <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Year</label>
+              <select id="regYear" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-2 text-xs font-semibold outline-none"><option>SY</option><option>TY</option><option>BTech</option></select>
+            </div>
+            <div class="col-span-1">
+              <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Div</label>
+              <select id="regDiv" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-2 text-xs font-semibold outline-none"><option>A</option><option>B</option></select>
+            </div>
+            <div class="col-span-1">
+              <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Gender</label>
+              <select id="regGender" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-2 text-xs font-semibold outline-none"><option value="M">Male</option><option value="F">Female</option></select>
+            </div>
+          </div>
+          
+          <div class="pt-2">
+            <label class="block text-xs font-bold text-gray-500 mb-1.5">Add Friend PRNs (Comma separated, optional)</label>
+            <input id="regFriends" type="text" placeholder="e.g. 124101, 124102" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:bg-white focus:border-brand-500 outline-none transition" />
+          </div>
+
+          <button type="submit" class="w-full py-3.5 mt-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg transition">Create Account & Enter</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 2. AIRY MODERN HEADER NAVIGATION                                          -->
+  <!-- ========================================================================= -->
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
+      
+      <!-- Brand -->
+      <div class="flex items-center gap-8">
+        <a href="#" onclick="switchView('explore'); return false;" class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-gray-900 flex items-center justify-center text-white">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 17a2 2 0 100 4 2 2 0 000-4zm8 0a2 2 0 100 4 2 2 0 000-4zM5 17H3v-6l2-5h11l3 5v6h-2m-9 0h6M5 11h14" /></svg>
+          </div>
+          <span class="font-bold text-lg tracking-tight text-gray-900">Campus<span class="text-brand-600">Pool</span></span>
+          <div id="serverSyncBadge" class="hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-50 text-green-700 border border-green-100 ml-2">
+            <span id="serverSyncDot" class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+            <span id="serverSyncText">Live</span>
+          </div>
+        </a>
+
+        <!-- Middle Nav -->
+        <nav class="hidden md:flex items-center gap-2">
+          <button onclick="switchView('explore')" id="nav-explore" class="px-4 py-2 rounded-full text-sm font-semibold bg-gray-100 text-gray-900 transition">Explore Rides</button>
+          <button onclick="switchView('planner')" id="nav-planner" class="px-4 py-2 rounded-full text-sm font-semibold text-gray-500 hover:bg-gray-50 hover:text-gray-900 transition">Route Planner</button>
+          <button onclick="switchView('trips')" id="nav-trips" class="px-4 py-2 rounded-full text-sm font-semibold text-gray-500 hover:bg-gray-50 hover:text-gray-900 transition flex items-center gap-2">
+            My Trips <span id="navRequestBadge" class="px-1.5 py-0.5 rounded-md bg-brand-500 text-white text-[10px] font-bold hidden">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-3">
+        <button id="undoActionBtn" onclick="undoLastAction()" disabled class="hidden sm:block p-2 text-gray-400 hover:text-gray-900 disabled:opacity-30 transition" title="Undo Last Action">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l4-4m-4 4l4 4" /></svg>
+        </button>
+
+        <button onclick="openDirectoryModal()" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-gray-200 text-gray-600 hover:border-gray-300 transition">
+          Directory
+        </button>
+
+        <!-- Post a Ride FAB-style -->
+        <button onclick="openPostRideModal()" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold bg-gray-900 hover:bg-black text-white shadow-md transition transform hover:scale-105">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+          Post a Ride
+        </button>
+
+        <!-- Profile Dropdown (Simplified) -->
+        <div class="ml-2 pl-3 border-l border-gray-200 flex items-center gap-2 cursor-pointer group" onclick="logoutCurrentUser()" title="Click to Sign Out">
+          <div id="activeUserAvatar" class="w-8 h-8 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center border border-brand-200 group-hover:bg-red-100 group-hover:text-red-600 group-hover:border-red-200 transition">--</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- 3. MAIN DASHBOARD CONTENT                                                 -->
+  <!-- ========================================================================= -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <!-- VIEW 1: EXPLORE / FIND A RIDE -->
+    <section id="view-explore" class="space-y-8 fade-in">
+      
+      <!-- Unified Airbnb-style Search Pill -->
+      <div class="bg-white rounded-[2rem] shadow-soft border border-gray-100 p-2 mx-auto max-w-4xl flex flex-col md:flex-row items-center gap-2 md:gap-0">
+        <div class="flex-1 flex flex-col md:flex-row items-center w-full relative divide-y md:divide-y-0 md:divide-x divide-gray-100">
+          
+          <div class="w-full md:w-1/3 px-6 py-3">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Leaving From</label>
+            <select id="searchOrigin" onchange="applyRideSearch()" class="w-full bg-transparent text-sm font-bold text-gray-900 outline-none appearance-none cursor-pointer">
+              <option value="ALL">Anywhere</option>
+            </select>
+          </div>
+          
+          <div class="w-full md:w-1/3 px-6 py-3">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Going To</label>
+            <select id="searchDest" onchange="applyRideSearch()" class="w-full bg-transparent text-sm font-bold text-gray-900 outline-none appearance-none cursor-pointer">
+              <option value="ALL">Anywhere</option>
+            </select>
+          </div>
+
+          <div class="w-full md:w-1/3 px-6 py-3 flex gap-2">
+            <div class="flex-1">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">After</label>
+              <input type="time" id="filterTimeStart" value="00:00" onchange="applyRideSearch()" class="w-full bg-transparent text-sm font-bold text-gray-900 outline-none" />
+            </div>
+            <div class="flex-1">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Before</label>
+              <input type="time" id="filterTimeEnd" value="23:59" onchange="applyRideSearch()" class="w-full bg-transparent text-sm font-bold text-gray-900 outline-none" />
+            </div>
+          </div>
+
+        </div>
+        <button onclick="applyRideSearch()" class="w-full md:w-auto h-14 w-14 rounded-full bg-brand-500 hover:bg-brand-600 text-white flex items-center justify-center shrink-0 mx-2 transition shadow-md">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+        
+        <!-- Left Sidebar: Modern iOS Toggles -->
+        <aside class="lg:col-span-1 space-y-6">
+          <div class="flex items-center justify-between pb-2 border-b border-gray-100">
+            <h2 class="font-bold text-sm text-gray-900">Filters</h2>
+            <button onclick="resetRideFilters()" class="text-xs font-semibold text-brand-600 hover:text-brand-800">Clear all</button>
+          </div>
+
+          <div class="space-y-5">
+            <!-- iOS Style Toggle 1 -->
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold text-gray-800">Hide Restricted</div>
+                <div class="text-[11px] text-gray-400">Show only pools I can join</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="chkEligibleOnly" onchange="applyRideSearch()" class="sr-only peer">
+                <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-500"></div>
+              </label>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold text-gray-800">Mutual Connections</div>
+                <div class="text-[11px] text-gray-400">Friends & classmates</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="chkFriendsOnly" onchange="applyRideSearch()" class="sr-only peer">
+                <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-500"></div>
+              </label>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold text-gray-800">Same Cohort</div>
+                <div class="text-[11px] text-gray-400" id="lblUserBranchHint">Your dept & year</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="chkSameBranch" onchange="applyRideSearch()" class="sr-only peer">
+                <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-500"></div>
+              </label>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold text-gray-800">Women-Only</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="chkGirlsOnly" onchange="applyRideSearch()" class="sr-only peer">
+                <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-pink-500"></div>
+              </label>
+            </div>
+            
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold text-gray-800">Faculty</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="chkFacultyOnly" onchange="applyRideSearch()" class="sr-only peer">
+                <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-500"></div>
+              </label>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Side: Ride Feed -->
+        <div class="lg:col-span-3 space-y-4">
+          <div class="flex items-center justify-between pb-2">
+            <h2 id="rideCountSubtext" class="text-lg font-bold text-gray-900">Available Rides</h2>
+            <select id="sortOrderSelect" onchange="applyRideSearch()" class="bg-transparent text-sm font-semibold text-gray-600 outline-none cursor-pointer hover:text-gray-900">
+              <option value="RECOMMENDED">Sort by: Recommended</option>
+              <option value="TIME_ASC">Sort by: Earliest</option>
+              <option value="FARE_ASC">Sort by: Lowest Price</option>
+            </select>
+          </div>
+
+          <!-- Feed Container -->
+          <div id="ridesFeedContainer" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ROUTE PLANNER (Simplified) -->
+    <section id="view-planner" class="hidden space-y-6 fade-in">
+      <div class="bg-white rounded-3xl p-6 shadow-soft border border-gray-100 flex flex-col md:flex-row gap-8">
+        
+        <div class="w-full md:w-1/3 space-y-6">
+          <div>
+            <h2 class="text-2xl font-extrabold text-gray-900">Fare Splitter</h2>
+            <p class="text-sm text-gray-500 mt-1">Calculate optimal routes and transparent pricing.</p>
+          </div>
+          
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-500 mb-1">Pickup</label>
+              <select id="plannerOrigin" onchange="updateRoutePlanner()" class="w-full bg-gray-50 rounded-xl px-4 py-3 text-sm font-bold text-gray-900 outline-none border border-gray-200"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-500 mb-1">Drop-off</label>
+              <select id="plannerDest" onchange="updateRoutePlanner()" class="w-full bg-gray-50 rounded-xl px-4 py-3 text-sm font-bold text-gray-900 outline-none border border-gray-200"></select>
+            </div>
+            
+            <div class="flex gap-2">
+              <button id="vehBtnCab" onclick="setPlannerVehicle('Cab')" class="flex-1 py-2 rounded-xl text-sm font-bold border-2 border-gray-900 bg-gray-900 text-white transition">🚕 Cab/Auto</button>
+              <button id="vehBtnBike" onclick="setPlannerVehicle('Bike')" class="flex-1 py-2 rounded-xl text-sm font-bold border-2 border-gray-200 bg-white text-gray-600 transition">🛵 Bike</button>
+            </div>
+          </div>
+
+          <div class="bg-brand-50 rounded-2xl p-5 border border-brand-100">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-semibold text-brand-800">Your Split Fare</span>
+              <span class="text-xs text-brand-600 font-medium" id="plannerDistVal">0 km</span>
+            </div>
+            <div class="text-3xl font-extrabold text-brand-900" id="plannerSplitFare">₹0 <span class="text-sm font-normal">/seat</span></div>
+            <div class="text-xs text-brand-600/80 mt-1 line-through" id="plannerSoloFare">Solo cost: ₹0</div>
+          </div>
+        </div>
+        
+        <div class="w-full md:w-2/3 bg-gray-50 rounded-2xl border border-gray-200 overflow-hidden relative">
+          <svg id="campusMapSvg" viewBox="0 0 760 400" class="w-full h-[450px] select-none"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: TRIPS & REQUESTS -->
+    <section id="view-trips" class="hidden fade-in">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        
+        <!-- Pending Requests -->
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-extrabold text-gray-900">Seat Requests</h2>
+            <span id="pendingCountPill" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">0</span>
+          </div>
+          <div id="requestQueueContainer" class="space-y-4"></div>
+        </div>
+
+        <!-- History -->
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-extrabold text-gray-900">Past Trips</h2>
+            <span id="historyCountPill" class="px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600">0</span>
+          </div>
+          <div id="tripHistoryContainer" class="space-y-4"></div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- MODALS (Post Ride & Directory)                                            -->
+  <!-- ========================================================================= -->
+  
+  <!-- Post Ride Modal -->
+  <div id="postRideModal" class="fixed inset-0 z-50 hidden bg-gray-900/40 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
+    <div class="bg-white rounded-[2rem] max-w-lg w-full p-8 shadow-2xl border border-gray-100">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-2xl font-extrabold text-gray-900">Offer a Ride</h3>
+        <button onclick="closePostRideModal()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200">✕</button>
+      </div>
+
+      <form id="postRideForm" class="space-y-5">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1.5">From</label>
+            <select id="postOrigin" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1.5">To</label>
+            <select id="postDest" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold outline-none"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1.5">Time</label>
+            <input type="time" id="postTime" value="17:45" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1.5">Vehicle</label>
+            <select id="postVehicle" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-3 text-sm font-semibold outline-none">
+              <option value="Cab">Cab/Auto</option><option value="Bike">Bike</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1.5">Seats</label>
+            <input type="number" id="postSeats" min="1" max="4" value="3" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1.5">Who can join?</label>
+          <select id="postRestriction" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold outline-none">
+            <option value="ALL">Anyone Verified</option>
+            <option value="FRIENDS_FOAF">Friends & Classmates</option>
+            <option value="SAME_BRANCH">My Department & Year</option>
+            <option value="GIRLS_ONLY">Women Only</option>
+          </select>
+        </div>
+        
+        <input type="hidden" id="postUrgency" value="2" />
+
+        <button type="submit" class="w-full py-4 rounded-xl bg-gray-900 hover:bg-black text-white font-bold text-sm shadow-md transition mt-2">Publish Ride</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Directory Modal -->
+  <div id="directoryModal" class="fixed inset-0 z-50 hidden bg-gray-900/40 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
+    <div class="bg-white rounded-[2rem] max-w-md w-full p-8 shadow-2xl border border-gray-100">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-xl font-extrabold text-gray-900">Connections</h3>
+        <button onclick="closeDirectoryModal()" class="text-gray-400 hover:text-gray-900">✕</button>
+      </div>
+
+      <div class="flex gap-2 mb-4">
+        <input type="number" id="verifyPrnInput" placeholder="Enter PRN (e.g. 124102)" class="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-mono outline-none" />
+        <button onclick="addFriendByPrnInput()" class="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition whitespace-nowrap">+ Add Friend</button>
+      </div>
+
+      <div id="verifyResultCard" class="mb-4"></div>
+      <div class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Campus Directory</div>
+      <div id="registeredMembersList" class="max-h-60 overflow-y-auto space-y-2 pr-2"></div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="fixed bottom-6 right-6 z-50 hidden bg-gray-900 text-white px-5 py-4 rounded-2xl shadow-xl border border-gray-800 flex items-center gap-3 fade-in max-w-sm">
+    <div class="w-2 h-2 rounded-full bg-brand-400 shrink-0 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></div>
+    <div>
+      <div id="toastTitle" class="font-bold text-sm">Updated</div>
+      <div id="toastSub" class="text-gray-400 text-xs mt-0.5"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- JAVASCRIPT LOGIC (Unchanged Data Structures + Updated UI Renderers)       -->
+  <!-- ========================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. DATA STRUCTURES (Exact same implementation)
+    // -------------------------------------------------------------------------
+    class ChainedHashTable {
+      constructor(size = 11) { this.size = size; this.buckets = Array.from({ length: size }, () => []); this.count = 0; }
+      hash(key) { return Math.abs(Number(key)) % this.size; }
+      insert(key, value) {
+        const bucket = this.buckets[this.hash(key)];
+        for (let i = 0; i < bucket.length; i++) { if (bucket[i].key === Number(key)) { bucket[i].value = value; return; } }
+        bucket.push({ key: Number(key), value }); this.count++;
+      }
+      search(key) {
+        for (const e of this.buckets[this.hash(key)]) { if (e.key === Number(key)) return { found: true, value: e.value }; }
+        return { found: false, value: null };
+      }
+      remove(key) {
+        const bucket = this.buckets[this.hash(key)];
+        for (let i = 0; i < bucket.length; i++) { if (bucket[i].key === Number(key)) { this.count--; return bucket.splice(i, 1)[0].value; } }
+        return null;
+      }
+      getAllValues() { return this.buckets.flatMap(b => b.map(e => e.value)); }
+    }
+
+    class CampusRouteGraph {
+      constructor() { this.nodes = new Map(); this.adj = new Map(); }
+      addStop(id, name, x, y, zone) { this.nodes.set(id, { id, name, x, y, zone }); if (!this.adj.has(id)) this.adj.set(id, []); }
+      addCorridor(u, v, km) { this.adj.get(u).push({ to: v, weight: km }); this.adj.get(v).push({ to: u, weight: km }); }
+      computeShortestRoute(startId, endId) {
+        const dist = {}, prev = {}, visited = new Set();
+        for (const id of this.nodes.keys()) { dist[id] = Infinity; prev[id] = null; }
+        dist[startId] = 0;
+        while (visited.size < this.nodes.size) {
+          let u = null, best = Infinity;
+          for (const id of this.nodes.keys()) { if (!visited.has(id) && dist[id] < best) { best = dist[id]; u = id; } }
+          if (u === null || best === Infinity) break;
+          visited.add(u); if (u === endId) break;
+          for (const edge of this.adj.get(u)) {
+            if (!visited.has(edge.to) && dist[u] + edge.weight < dist[edge.to]) {
+              dist[edge.to] = Math.round((dist[u] + edge.weight) * 10) / 10; prev[edge.to] = u;
+            }
+          }
+        }
+        const path = []; let curr = endId;
+        if (prev[curr] !== null || curr === startId) { while (curr !== null) { path.unshift(curr); curr = prev[curr]; } }
+        return { distanceKm: dist[endId] === Infinity ? 0 : dist[endId], path };
+      }
+    }
+
+    class MutualConnectionGraph {
+      constructor() { this.adj = new Map(); }
+      addMember(prn) { if (!this.adj.has(Number(prn))) this.adj.set(Number(prn), new Set()); }
+      addConnection(prnA, prnB) {
+        const a = Number(prnA), b = Number(prnB);
+        if (a === b) return;
+        this.addMember(a); this.addMember(b);
+        this.adj.get(a).add(b); this.adj.get(b).add(a);
+      }
+      computeConnectionDegrees(sourcePrn) {
+        const src = Number(sourcePrn), degree = new Map([[src, 0]]), queue = [src];
+        while (queue.length > 0) {
+          const curr = queue.shift(), d = degree.get(curr);
+          for (const nb of (this.adj.get(curr) || [])) { if (!degree.has(nb)) { degree.set(nb, d + 1); queue.push(nb); } }
+        }
+        return degree;
+      }
+    }
+
+    class RideMinHeap {
+      constructor() { this.heap = []; }
+      priorityScore(r) { return r.urgency * 10000 + r.departureMinutes; }
+      insert(r) { this.heap.push(r); this.siftUp(this.heap.length - 1); }
+      siftUp(idx) {
+        while (idx > 0) {
+          const p = Math.floor((idx - 1) / 2);
+          if (this.priorityScore(this.heap[idx]) < this.priorityScore(this.heap[p])) {
+            [this.heap[idx], this.heap[p]] = [this.heap[p], this.heap[idx]]; idx = p;
+          } else break;
+        }
+      }
+      extractOrderedRides() {
+        const copy = [...this.heap], ordered = [];
+        while (this.heap.length > 0) {
+          const top = this.heap[0], last = this.heap.pop();
+          if (this.heap.length > 0) { this.heap[0] = last; this.siftDown(0); }
+          ordered.push(top);
+        }
+        this.heap = copy; return ordered;
+      }
+      siftDown(idx) {
+        const n = this.heap.length;
+        while (true) {
+          let s = idx, l = 2 * idx + 1, r = 2 * idx + 2;
+          if (l < n && this.priorityScore(this.heap[l]) < this.priorityScore(this.heap[s])) s = l;
+          if (r < n && this.priorityScore(this.heap[r]) < this.priorityScore(this.heap[s])) s = r;
+          if (s !== idx) { [this.heap[idx], this.heap[s]] = [this.heap[s], this.heap[idx]]; idx = s; } else break;
+        }
+      }
+    }
+
+    class SeatRequestQueue {
+      constructor() { this.items = {}; this.head = 0; this.tail = 0; }
+      enqueue(req) { this.items[this.tail++] = req; }
+      removeById(reqId) {
+        const all = this.toArray(), target = all.find(r => r.reqId === reqId) || null;
+        this.items = {}; this.head = 0; this.tail = 0;
+        all.filter(r => r.reqId !== reqId).forEach(r => this.enqueue(r)); return target;
+      }
+      toArray() { const arr = []; for (let i = this.head; i < this.tail; i++) arr.push(this.items[i]); return arr; }
+    }
+
+    class ActionUndoStack {
+      constructor() { this.frames = []; }
+      push(f) { this.frames.push(f); }
+      pop() { return this.frames.length ? this.frames.pop() : null; }
+      size() { return this.frames.length; }
+    }
+
+    class TimeBSTNode { constructor(mins, ride) { this.minutes = mins; this.rides = [ride]; this.left = null; this.right = null; } }
+    class DepartureTimeBST {
+      constructor() { this.root = null; }
+      insert(mins, ride) { this.root = this._ins(this.root, mins, ride); }
+      _ins(node, mins, ride) {
+        if (!node) return new TimeBSTNode(mins, ride);
+        if (mins === node.minutes) node.rides.push(ride);
+        else if (mins < node.minutes) node.left = this._ins(node.left, mins, ride);
+        else node.right = this._ins(node.right, mins, ride);
+        return node;
+      }
+      searchWindow(low, high) { const res = []; this._range(this.root, low, high, res); return res; }
+      _range(node, low, high, acc) {
+        if (!node) return;
+        if (low < node.minutes) this._range(node.left, low, high, acc);
+        if (low <= node.minutes && node.minutes <= high) acc.push(...node.rides);
+        if (node.minutes < high) this._range(node.right, low, high, acc);
+      }
+    }
+
+    class AcademicHierarchyTree {
+      constructor() { this.root = { name: 'VIT Pune', level: 'Campus', children: [] }; }
+      registerMember(m) {
+        let curr = this.root;
+        [m.dept, m.year, `Div ${m.div}`].forEach(seg => {
+          let next = curr.children.find(c => c.name === seg);
+          if (!next) { next = { name: seg, children: [], members: [] }; curr.children.push(next); }
+          curr = next;
+        });
+        curr.members.push(m);
+      }
+    }
+
+    class TripHistoryLinkedList {
+      constructor() { this.head = null; this.tail = null; this.length = 0; }
+      append(entry) {
+        const node = { data: entry, next: null };
+        if (!this.head) this.head = this.tail = node;
+        else { this.tail.next = node; this.tail = node; }
+        this.length++;
+      }
+      removeByRef(refId) {
+        if (!this.head) return;
+        if (this.head.data.refId === refId) { this.head = this.head.next; if (!this.head) this.tail = null; this.length--; return; }
+        let curr = this.head;
+        while (curr.next && curr.next.data.refId !== refId) curr = curr.next;
+        if (curr.next) { if (curr.next === this.tail) this.tail = curr; curr.next = curr.next.next; this.length--; }
+      }
+      toArray() { const list = []; let curr = this.head; while (curr) { list.push(curr.data); curr = curr.next; } return list.reverse(); }
+    }
+
+    class RideSortingEngine {
+      static mergeSortByTime(rides) {
+        const run = (arr) => {
+          if (arr.length <= 1) return arr;
+          const mid = Math.floor(arr.length / 2), l = run(arr.slice(0, mid)), r = run(arr.slice(mid));
+          const merged = []; let i = 0, j = 0;
+          while (i < l.length && j < r.length) {
+            if (l[i].departureMinutes <= r[j].departureMinutes) merged.push(l[i++]); else merged.push(r[j++]);
+          }
+          return merged.concat(l.slice(i)).concat(r.slice(j));
+        };
+        return run([...rides]);
+      }
+      static quickSort(rides, cmp) {
+        const arr = [...rides];
+        const sort = (low, high) => {
+          if (low < high) {
+            const pivot = arr[high]; let i = low - 1;
+            for (let j = low; j < high; j++) { if (cmp(arr[j], pivot) <= 0) { i++; [arr[i], arr[j]] = [arr[j], arr[i]]; } }
+            [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+            sort(low, i); sort(i + 2, high);
+          }
+        };
+        if (arr.length > 1) sort(0, arr.length - 1); return arr;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. STATE & CONFIG
+    // -------------------------------------------------------------------------
+    const STORAGE_KEY = 'campuspool_persistent_db_v1';
+    const userHashTable = new ChainedHashTable(11);
+    const rideHashTable = new ChainedHashTable(11);
+    const routeGraph = new CampusRouteGraph();
+    const trustGraph = new MutualConnectionGraph();
+    const seatRequestQueue = new SeatRequestQueue();
+    const undoStack = new ActionUndoStack();
+    const departureBST = new DepartureTimeBST();
+    const collegeTree = new AcademicHierarchyTree();
+    const tripHistoryList = new TripHistoryLinkedList();
+
+    let loggedInUserPrn = Number(sessionStorage.getItem('campuspool_session_prn')) || null;
+    let plannerVehicleMode = 'Cab';
+    let currentSyncVersion = 0;
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('campuspool_live_channel') : null;
+
+    const CAMPUS_STOPS = [
+      { id: 'VIT_GATE', name: 'VIT Main Gate', x: 110, y: 215 }, { id: 'HOSTEL', name: 'Hostel Block', x: 145, y: 95 },
+      { id: 'BIBWEWADI', name: 'Bibwewadi', x: 255, y: 225 }, { id: 'KATRAJ', name: 'Katraj Chowk', x: 255, y: 345 },
+      { id: 'SWARGATE', name: 'Swargate Metro', x: 425, y: 205 }, { id: 'KOTHRUD', name: 'Kothrud Depot', x: 440, y: 85 },
+      { id: 'PUNE_JN', name: 'Pune Junction', x: 605, y: 185 }, { id: 'VIMAN', name: 'Viman Nagar', x: 660, y: 75 }
+    ];
+    const CORRIDOR_EDGES = [
+      ['VIT_GATE', 'HOSTEL', 1.2], ['VIT_GATE', 'BIBWEWADI', 1.5], ['VIT_GATE', 'KATRAJ', 3.4],
+      ['HOSTEL', 'BIBWEWADI', 2.0], ['BIBWEWADI', 'SWARGATE', 3.2], ['KATRAJ', 'SWARGATE', 5.8],
+      ['SWARGATE', 'KOTHRUD', 6.1], ['SWARGATE', 'PUNE_JN', 4.3], ['KOTHRUD', 'PUNE_JN', 7.4], ['PUNE_JN', 'VIMAN', 7.8]
+    ];
+
+    function timeToMinutes(tStr) { const [h, m] = (tStr || '00:00').split(':').map(Number); return (h || 0) * 60 + (m || 0); }
+    function calculateSplitFare(distKm, veh, seats) {
+      const base = veh === 'Bike' ? 15 : (veh === 'Auto' ? 25 : 35);
+      const perKm = veh === 'Bike' ? 7 : (veh === 'Auto' ? 12 : 14);
+      const solo = Math.round(base + distKm * perKm);
+      return { soloTotal: solo, splitFare: Math.max(20, Math.round(solo / (veh === 'Bike' ? 2 : Math.max(2, seats)))) };
+    }
+    function registerUserInDataStructures(m) {
+      const clean = {
+        prn: Number(m.prn), name: (m.name || 'Member').trim(), email: (m.email || `${m.prn}@vit.edu`).trim().toLowerCase(),
+        password: m.password || 'pass', role: m.role || 'Student', dept: m.dept || 'CS', year: m.year || 'SY', div: m.div || 'A',
+        gender: m.gender || 'M', rating: m.rating || 5.0, friends: Array.isArray(m.friends) ? m.friends.map(Number) : []
+      };
+      userHashTable.insert(clean.prn, clean); collegeTree.registerMember(clean); trustGraph.addMember(clean.prn);
+      clean.friends.forEach(f => trustGraph.addConnection(clean.prn, f)); return clean;
+    }
+    function registerRideInStructures(r) {
+      const route = routeGraph.computeShortestRoute(r.origin, r.dest);
+      const prc = calculateSplitFare(route.distanceKm, r.vehicle, r.totalSeats);
+      const enriched = { ...r, departureMinutes: timeToMinutes(r.timeStr), distanceKm: route.distanceKm, routePath: route.path, soloFare: prc.soloTotal, fare: prc.splitFare };
+      rideHashTable.insert(enriched.id, enriched);
+      departureBST.root = null; rideHashTable.getAllValues().forEach(rx => departureBST.insert(rx.departureMinutes, rx));
+      return enriched;
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. UPDATED MODERN UI RENDERING LOGIC
+    // -------------------------------------------------------------------------
+    function stopName(id) { const s = routeGraph.nodes.get(id); return s ? s.name : id; }
+    function getActiveUser() { return (loggedInUserPrn ? userHashTable.search(loggedInUserPrn).value : null) || userHashTable.getAllValues()[0]; }
+
+    function renderRidesList(rides, activeUser, degreeMap) {
+      const container = document.getElementById('ridesFeedContainer');
+      document.getElementById('rideCountSubtext').textContent = rides.length === 0 ? 'No rides match your exact search.' : `Found ${rides.length} rides`;
+      
+      if (rides.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-10 text-center border border-gray-100 flex flex-col items-center justify-center py-16 shadow-sm">
+            <div class="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center mb-4">
+              <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-1">No rides found</h3>
+            <p class="text-sm text-gray-500 mb-4 max-w-xs">Try adjusting your filters or offering a ride yourself.</p>
+            <button onclick="resetRideFilters()" class="px-5 py-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-900 font-semibold text-sm transition">Clear Filters</button>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = rides.map(ride => {
+        const driver = userHashTable.search(ride.driverPrn).value || { name: 'Member', dept: 'CS', year: 'SY', rating: 4.8, prn: ride.driverPrn };
+        const hop = degreeMap.has(ride.driverPrn) ? degreeMap.get(ride.driverPrn) : Infinity;
+        const elig = evaluateRideEligibility(ride, activeUser, degreeMap);
+        const canBook = elig.allowed && ride.seatsLeft > 0 && ride.driverPrn !== activeUser.prn;
+
+        // Restriction badge logic
+        let restBadge = '';
+        if (ride.restriction === 'FRIENDS_FOAF') restBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700">Friends Only</span>`;
+        else if (ride.restriction === 'SAME_BRANCH') restBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700">Same Cohort</span>`;
+        else if (ride.restriction === 'GIRLS_ONLY') restBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-pink-50 text-pink-700">Women Only</span>`;
+        else if (ride.restriction === 'FACULTY_ONLY') restBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700">Faculty</span>`;
+
+        const driverInitials = driver.name.split(' ').map(n=>n[0]).join('').substring(0,2);
+        const stops = (ride.routePath || []).map(stopName).join(' · ');
+
+        return `
+          <article class="ride-card bg-white rounded-[1.5rem] p-5 md:p-6 border border-gray-100 flex flex-col md:flex-row justify-between gap-6 relative shadow-sm">
+            <div class="flex-1 space-y-4">
+              <div class="flex items-center gap-3">
+                <span class="text-xl font-bold text-gray-900 tracking-tight">${ride.timeStr}</span>
+                ${restBadge}
+                ${hop === 1 ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-brand-50 text-brand-700 border border-brand-100">1st Degree Friend</span>` : ''}
+              </div>
+              
+              <div>
+                <h3 class="text-xl font-extrabold text-gray-900 flex items-center gap-2">
+                  ${stopName(ride.origin)} 
+                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                  ${stopName(ride.dest)}
+                </h3>
+                <p class="text-[11px] text-gray-400 font-medium mt-1 uppercase tracking-wide truncate max-w-sm" title="${stops}">VIA ${stops}</p>
+              </div>
+
+              <div class="flex items-center gap-3 pt-2">
+                <div class="w-8 h-8 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-xs font-bold">${driverInitials}</div>
+                <div>
+                  <div class="text-sm font-bold text-gray-900">${driver.name} <span class="text-amber-500 ml-1">★ ${driver.rating}</span></div>
+                  <div class="text-xs text-gray-500">${driver.dept} • ${driver.year}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-row md:flex-col justify-between items-center md:items-end border-t md:border-t-0 border-gray-100 pt-4 md:pt-0">
+              <div class="text-left md:text-right">
+                <div class="text-3xl font-black text-gray-900 tracking-tighter">₹${ride.fare}</div>
+                <div class="text-xs text-gray-500 font-medium">${ride.vehicle} • <span class="${ride.seatsLeft > 0 ? 'text-brand-600' : 'text-red-500'}">${ride.seatsLeft} seats left</span></div>
+              </div>
+              ${canBook
+                ? `<button onclick="requestSeatOnRide(${ride.id})" class="px-6 py-2.5 rounded-full bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm shadow-md transition transform hover:scale-105">Book Seat</button>`
+                : `<button disabled class="px-5 py-2.5 rounded-full bg-gray-100 text-gray-400 font-bold text-sm cursor-not-allowed">${ride.driverPrn === activeUser.prn ? 'Your Ride' : (ride.seatsLeft === 0 ? 'Full' : 'Locked')}</button>`}
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function evaluateRideEligibility(ride, user, degreeMap) {
+      const d = userHashTable.search(ride.driverPrn).value || {};
+      const h = degreeMap.has(ride.driverPrn) ? degreeMap.get(ride.driverPrn) : Infinity;
+      if (ride.restriction === 'GIRLS_ONLY' && user.gender !== 'F') return { allowed: false };
+      if (ride.restriction === 'FACULTY_ONLY' && user.role !== 'Faculty') return { allowed: false };
+      if (ride.restriction === 'SAME_BRANCH' && (user.dept !== d.dept || user.year !== d.year)) return { allowed: false };
+      if (ride.restriction === 'FRIENDS_FOAF' && h > 2) return { allowed: false };
+      return { allowed: true };
+    }
+
+    function applyRideSearch() {
+      if (!loggedInUserPrn) return;
+      const u = getActiveUser(), dm = trustGraph.computeConnectionDegrees(u.prn);
+      const st = timeToMinutes(document.getElementById('filterTimeStart').value || '00:00');
+      const en = timeToMinutes(document.getElementById('filterTimeEnd').value || '23:59');
+      let c = departureBST.searchWindow(st, en);
+
+      const org = document.getElementById('searchOrigin').value;
+      const dst = document.getElementById('searchDest').value;
+      if (org !== 'ALL') c = c.filter(r => r.origin === org);
+      if (dst !== 'ALL') c = c.filter(r => r.dest === dst);
+
+      const elg = document.getElementById('chkEligibleOnly').checked;
+      const frn = document.getElementById('chkFriendsOnly').checked;
+      const sbr = document.getElementById('chkSameBranch').checked;
+      const grl = document.getElementById('chkGirlsOnly').checked;
+      const fcl = document.getElementById('chkFacultyOnly').checked;
+
+      c = c.filter(r => {
+        const d = userHashTable.search(r.driverPrn).value || {};
+        const h = dm.has(r.driverPrn) ? dm.get(r.driverPrn) : Infinity;
+        if (elg && !evaluateRideEligibility(r, u, dm).allowed) return false;
+        if (frn && h > 2) return false;
+        if (sbr && (d.dept !== u.dept || d.year !== u.year)) return false;
+        if (grl && r.restriction !== 'GIRLS_ONLY' && d.gender !== 'F') return false;
+        if (fcl && r.restriction !== 'FACULTY_ONLY' && d.role !== 'Faculty') return false;
+        return true;
+      });
+
+      const srt = document.getElementById('sortOrderSelect').value;
+      if (srt === 'RECOMMENDED') { const hp = new RideMinHeap(); c.forEach(r => hp.insert(r)); c = hp.extractOrderedRides(); }
+      else if (srt === 'TIME_ASC') c = RideSortingEngine.mergeSortByTime(c);
+      else if (srt === 'FARE_ASC') c = RideSortingEngine.quickSort(c, (a, b) => a.fare - b.fare);
+
+      renderRidesList(c, u, dm);
+    }
+
+    function setPlannerVehicle(v) {
+      plannerVehicleMode = v;
+      document.getElementById('vehBtnCab').className = v === 'Cab' ? 'flex-1 py-2 rounded-xl text-sm font-bold border-2 border-gray-900 bg-gray-900 text-white transition' : 'flex-1 py-2 rounded-xl text-sm font-bold border-2 border-gray-200 bg-white text-gray-600 transition';
+      document.getElementById('vehBtnBike').className = v === 'Bike' ? 'flex-1 py-2 rounded-xl text-sm font-bold border-2 border-gray-900 bg-gray-900 text-white transition' : 'flex-1 py-2 rounded-xl text-sm font-bold border-2 border-gray-200 bg-white text-gray-600 transition';
+      updateRoutePlanner();
+    }
+
+    function updateRoutePlanner() {
+      const org = document.getElementById('plannerOrigin').value || 'VIT_GATE';
+      const dst = document.getElementById('plannerDest').value || 'PUNE_JN';
+      const r = routeGraph.computeShortestRoute(org, dst);
+      const p = calculateSplitFare(r.distanceKm, plannerVehicleMode, plannerVehicleMode === 'Bike' ? 2 : 3);
+      document.getElementById('plannerDistVal').textContent = `${r.distanceKm.toFixed(1)} km`;
+      document.getElementById('plannerSoloFare').textContent = `Solo cost: ₹${p.soloTotal}`;
+      document.getElementById('plannerSplitFare').innerHTML = `₹${p.splitFare} <span class="text-sm font-normal text-gray-500">/seat</span>`;
+      renderCampusMapSvg(r.path);
+    }
+
+    function renderCampusMapSvg(path = []) {
+      const svg = document.getElementById('campusMapSvg');
+      const active = new Set();
+      for (let i = 0; i < path.length - 1; i++) { active.add(`${path[i]}__${path[i+1]}`); active.add(`${path[i+1]}__${path[i]}`); }
+      let html = '';
+      CORRIDOR_EDGES.forEach(([u, v, km]) => {
+        const n1 = routeGraph.nodes.get(u), n2 = routeGraph.nodes.get(v), isActive = active.has(`${u}__${v}`);
+        html += `<line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="${isActive ? '#10b981' : '#e5e7eb'}" stroke-width="${isActive ? '5' : '3'}" class="${isActive ? 'map-edge-active' : ''}" />`;
+      });
+      CAMPUS_STOPS.forEach(s => {
+        const inR = path.includes(s.id);
+        html += `<g class="cursor-pointer transition-transform hover:scale-110" onclick="document.getElementById('plannerDest').value='${s.id}'; updateRoutePlanner();">
+                   <circle cx="${s.x}" cy="${s.y}" r="${inR ? '14' : '10'}" fill="${inR ? '#10b981' : '#fff'}" stroke="${inR ? '#fff' : '#d1d5db'}" stroke-width="3" class="shadow-sm" />
+                   <text x="${s.x}" y="${s.y + (inR ? 28 : 24)}" text-anchor="middle" font-size="11" font-weight="700" fill="${inR ? '#111827' : '#6b7280'}">${s.name}</text>
+                 </g>`;
+      });
+      svg.innerHTML = html;
+    }
+
+    function renderTripsAndRequestsView() {
+      const pending = seatRequestQueue.toArray();
+      document.getElementById('navRequestBadge').textContent = pending.length;
+      document.getElementById('navRequestBadge').classList.toggle('hidden', pending.length === 0);
+      document.getElementById('pendingCountPill').textContent = pending.length;
+      
+      const qc = document.getElementById('requestQueueContainer');
+      if (pending.length === 0) {
+        qc.innerHTML = `<div class="bg-gray-50 border border-gray-100 border-dashed rounded-2xl p-8 text-center text-sm font-semibold text-gray-400">No pending requests</div>`;
+      } else {
+        qc.innerHTML = pending.map(req => {
+          const pax = userHashTable.search(req.passengerPrn).value || { name: 'Member', prn: req.passengerPrn };
+          const ride = rideHashTable.search(req.rideId).value;
+          const title = ride ? `${stopName(ride.origin)} → ${stopName(ride.dest)}` : `Ride #${req.rideId}`;
+          return `
+            <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between gap-4">
+              <div>
+                <div class="text-sm font-extrabold text-gray-900">${pax.name}</div>
+                <div class="text-xs font-semibold text-brand-600 mt-0.5">${title}</div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="rejectSeatRequest(${req.reqId})" class="w-9 h-9 rounded-full bg-gray-50 hover:bg-gray-100 flex items-center justify-center text-gray-500 font-bold transition">✕</button>
+                <button onclick="approveSeatRequest(${req.reqId})" class="w-9 h-9 rounded-full bg-brand-500 hover:bg-brand-600 flex items-center justify-center text-white font-bold transition">✓</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      const hst = tripHistoryList.toArray();
+      document.getElementById('historyCountPill').textContent = hst.length;
+      const hc = document.getElementById('tripHistoryContainer');
+      if (hst.length === 0) {
+        hc.innerHTML = `<div class="bg-gray-50 border border-gray-100 border-dashed rounded-2xl p-8 text-center text-sm font-semibold text-gray-400">No past trips</div>`;
+      } else {
+        hc.innerHTML = hst.map(item => {
+          const pax = userHashTable.search(item.passengerPrn).value || { name: 'Passenger' };
+          return `
+            <div class="bg-white p-5 rounded-2xl border border-gray-100 flex justify-between items-center shadow-sm">
+              <div>
+                <div class="text-sm font-extrabold text-gray-900">${item.routeLabel}</div>
+                <div class="text-xs text-gray-500 mt-0.5">With ${pax.name}</div>
+              </div>
+              <div class="text-lg font-black text-brand-600">₹${item.fare}</div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. ACTION HANDLERS & SYNC
+    // -------------------------------------------------------------------------
+    async function requestSeatOnRide(rideId) {
+      const u = getActiveUser(), ride = rideHashTable.search(rideId).value;
+      if (!ride || ride.seatsLeft <= 0) return;
+      const req = { reqId: Math.floor(1000 + Math.random() * 9000), rideId: ride.id, passengerPrn: u.prn, requestedAt: new Date().toTimeString().slice(0,5), pickupNote: `Pickup at ${stopName(ride.origin)}` };
+      seatRequestQueue.enqueue(req);
+      undoStack.push({ type: 'CANCEL_REQUEST', reqId: req.reqId, label: 'Seat request' });
+      refreshAllViews(); await pushStateToServer(`Requested seat to ${stopName(ride.dest)}`);
+      showToast('Requested!', 'Waiting for host approval.');
+    }
+
+    async function approveSeatRequest(reqId) {
+      const req = seatRequestQueue.removeById(reqId); if (!req) return;
+      const ride = rideHashTable.search(req.rideId).value, pax = userHashTable.search(req.passengerPrn).value || { name: 'Member' };
+      let hRef = null;
+      if (ride && ride.seatsLeft > 0) {
+        ride.seatsLeft--; hRef = Math.floor(10000 + Math.random() * 90000);
+        tripHistoryList.append({ refId: hRef, rideId: ride.id, passengerPrn: req.passengerPrn, driverPrn: ride.driverPrn, routeLabel: `${stopName(ride.origin)} → ${stopName(ride.dest)}`, timeStr: ride.timeStr, fare: ride.fare, vehicle: ride.vehicle });
+      }
+      undoStack.push({ type: 'REVERT_APPROVAL', req, rideId: req.rideId, historyRefId: hRef, label: `Approved ${pax.name}` });
+      refreshAllViews(); await pushStateToServer(`Approved ${pax.name}`);
+      showToast('Approved', `${pax.name} added to the ride.`);
+    }
+
+    async function rejectSeatRequest(reqId) {
+      const req = seatRequestQueue.removeById(reqId); if (!req) return;
+      undoStack.push({ type: 'RESTORE_REQUEST', req, label: 'Declined request' });
+      refreshAllViews(); await pushStateToServer('Declined request'); showToast('Declined', 'Removed from waiting list.');
+    }
+
+    async function undoLastAction() {
+      const f = undoStack.pop(); if (!f) return;
+      if (f.type === 'CANCEL_REQUEST') seatRequestQueue.removeById(f.reqId);
+      else if (f.type === 'RESTORE_REQUEST') seatRequestQueue.enqueue(f.req);
+      else if (f.type === 'REVERT_APPROVAL') {
+        const ride = rideHashTable.search(f.rideId).value; if (ride) ride.seatsLeft++;
+        if (f.historyRefId) tripHistoryList.removeByRef(f.historyRefId); seatRequestQueue.enqueue(f.req);
+      } else if (f.type === 'DELETE_POSTED_RIDE') { rideHashTable.remove(f.rideId); rebuildRideBST(); }
+      refreshAllViews(); await pushStateToServer(`Undid: ${f.label}`); showToast('Undone', f.label);
+    }
+
+    document.getElementById('postRideForm').addEventListener('submit', async (e) => {
+      e.preventDefault(); const u = getActiveUser(), origin = document.getElementById('postOrigin').value, dest = document.getElementById('postDest').value;
+      if (origin === dest) return showToast('Invalid Route', 'Pickup and destination must differ.');
+      const id = Math.floor(600 + Math.random() * 9000), s = Number(document.getElementById('postSeats').value) || 3, t = document.getElementById('postTime').value || '17:45';
+      registerRideInStructures({ id, driverPrn: u.prn, origin, dest, timeStr: t, vehicle: document.getElementById('postVehicle').value, seatsLeft: s, totalSeats: s, restriction: document.getElementById('postRestriction').value, urgency: 2, note: '' });
+      undoStack.push({ type: 'DELETE_POSTED_RIDE', rideId: id, label: 'Posted ride' });
+      closePostRideModal(); refreshAllViews(); await pushStateToServer(`Offered ride at ${t}`); showToast('Ride Live', `${stopName(origin)} → ${stopName(dest)} is live.`);
+    });
+
+    // Modals, Auth & UI Boilerplate
+    function switchView(view) {
+      ['explore', 'planner', 'trips'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        const btn = document.getElementById(`nav-${v}`);
+        if (btn) btn.className = v === view ? 'px-4 py-2 rounded-full text-sm font-semibold bg-gray-100 text-gray-900 transition' : 'px-4 py-2 rounded-full text-sm font-semibold text-gray-500 hover:bg-gray-50 transition';
+      });
+      if (view === 'planner') updateRoutePlanner();
+      if (view === 'trips') renderTripsAndRequestsView();
+    }
+    function setQuickTimeWindow(s, e) { document.getElementById('filterTimeStart').value = s; document.getElementById('filterTimeEnd').value = e; applyRideSearch(); }
+    function resetRideFilters() { document.getElementById('searchOrigin').value = 'ALL'; document.getElementById('searchDest').value = 'ALL'; document.getElementById('filterTimeStart').value = '00:00'; document.getElementById('filterTimeEnd').value = '23:59'; ['chkEligibleOnly','chkFriendsOnly','chkSameBranch','chkGirlsOnly','chkFacultyOnly'].forEach(id=>document.getElementById(id).checked=false); document.getElementById('sortOrderSelect').value = 'RECOMMENDED'; applyRideSearch(); }
+    function openPostRideModal() { document.getElementById('postRideModal').classList.remove('hidden'); }
+    function closePostRideModal() { document.getElementById('postRideModal').classList.add('hidden'); }
+    function openDirectoryModal() { document.getElementById('directoryModal').classList.remove('hidden'); renderDirectoryMembersList(); }
+    function closeDirectoryModal() { document.getElementById('directoryModal').classList.add('hidden'); }
+    
+    async function addFriendByPrnInput() {
+      const prn = Number(document.getElementById('verifyPrnInput').value), u = getActiveUser();
+      if (!prn || prn === u.prn) return;
+      const res = userHashTable.search(prn); if (!res.found) return showToast('Not Found', 'Invalid PRN');
+      trustGraph.addConnection(u.prn, prn); u.friends.push(prn); res.value.friends.push(u.prn);
+      renderDirectoryMembersList(); refreshAllViews(); await pushStateToServer('Added connection'); showToast('Connected', `${res.value.name} added.`);
+    }
+    
+    function renderDirectoryMembersList() {
+      const u = getActiveUser(), dm = trustGraph.computeConnectionDegrees(u.prn);
+      document.getElementById('registeredMembersList').innerHTML = userHashTable.getAllValues().map(m => {
+        const hop = dm.get(m.prn), btn = m.prn === u.prn ? '<span class="text-[10px] font-bold text-brand-600">You</span>' : hop === 1 ? '<span class="text-[10px] font-bold text-gray-400">Friend</span>' : `<button onclick="document.getElementById('verifyPrnInput').value='${m.prn}'; addFriendByPrnInput();" class="text-[10px] font-bold text-brand-600">+ Add</button>`;
+        return `<div class="flex items-center justify-between p-3 rounded-xl border border-gray-100 bg-gray-50 text-sm"><div><span class="font-bold">${m.name}</span> <span class="text-xs text-gray-400 ml-1">(${m.prn})</span></div>${btn}</div>`;
+      }).join('');
+    }
+
+    let toastTimer;
+    function showToast(t, s) {
+      document.getElementById('toastTitle').textContent = t; document.getElementById('toastSub').textContent = s;
+      const b = document.getElementById('toastBanner'); b.classList.remove('hidden');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => b.classList.add('hidden'), 3000);
+    }
+
+    function refreshAllViews() {
+      if (!loggedInUserPrn) return;
+      const u = getActiveUser();
+      document.getElementById('activeUserAvatar').textContent = u.name.substring(0,2).toUpperCase();
+      document.getElementById('undoActionBtn').disabled = undoStack.size() === 0;
+      applyRideSearch(); updateRoutePlanner(); renderTripsAndRequestsView();
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. SERVER SYNC & BOOTSTRAP (Same as previous logical structure)
+    // -------------------------------------------------------------------------
+    function setServerBadge(up) {
+      const d = document.getElementById('serverSyncDot'), t = document.getElementById('serverSyncText');
+      if(d){ d.className = up ? 'w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse' : 'w-1.5 h-1.5 rounded-full bg-amber-500'; t.textContent = up ? 'Live' : 'Local'; }
+    }
+    function buildFullSnapshot(action) {
+      return { version: Date.now(), actor: getActiveUser().name, action, users: userHashTable.getAllValues(), rides: rideHashTable.getAllValues(), requests: seatRequestQueue.toArray(), history: tripHistoryList.toArray() };
+    }
+    async function pushStateToServer(act) {
+      const s = buildFullSnapshot(act); currentSyncVersion = s.version;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); if(syncChannel) syncChannel.postMessage(s); } catch(e){}
+      try { const r = await fetch('/api/sync', {method:'POST', body:JSON.stringify(s)}); if(r.ok){ const d = await r.json(); currentSyncVersion = d.version || currentSyncVersion; setServerBadge(true); } } catch(e){ setServerBadge(false); }
+    }
+    function applyRemoteState(p, notify=true, ignoreVer=false) {
+      if (!p || (!ignoreVer && p.version <= currentSyncVersion)) return;
+      currentSyncVersion = p.version || Date.now();
+      if (p.users && p.users.length) { userHashTable.buckets.forEach(b=>b.length=0); userHashTable.count=0; trustGraph.adj.clear(); p.users.forEach(registerUserInDataStructures); }
+      if (p.rides) { rideHashTable.buckets.forEach(b=>b.length=0); rideHashTable.count=0; departureBST.root=null; p.rides.forEach(registerRideInStructures); }
+      if (p.requests) { seatRequestQueue.items={}; seatRequestQueue.head=seatRequestQueue.tail=0; p.requests.forEach(r=>seatRequestQueue.enqueue(r)); }
+      if (p.history) { tripHistoryList.head=tripHistoryList.tail=null; tripHistoryList.length=0; p.history.slice().reverse().forEach(h=>tripHistoryList.append(h)); }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(buildFullSnapshot('sync'))); } catch(e){}
+      if (loggedInUserPrn) { refreshAllViews(); if(notify && p.lastAction) showToast('Update', `${p.lastActor}: ${p.lastAction}`); }
+    }
+    async function pollServerState(init=false) {
+      try { const r = await fetch('/api/state?t='+Date.now(), {cache:'no-store'}); if(r.ok){ const d = await r.json(); if(d.users) applyRemoteState(d, !init, init); setServerBadge(true); } else setServerBadge(false); } catch(e){ setServerBadge(false); }
+    }
+
+    async function bootstrapPlatform() {
+      CAMPUS_STOPS.forEach(s => routeGraph.addStop(s.id, s.name, s.x, s.y, s.zone));
+      CORRIDOR_EDGES.forEach(([u, v, km]) => routeGraph.addCorridor(u, v, km));
+      const loc = localStorage.getItem(STORAGE_KEY); if (loc) { try{ applyRemoteState(JSON.parse(loc), false, true); }catch(e){} }
+      ['searchOrigin', 'searchDest', 'plannerOrigin', 'plannerDest', 'postOrigin', 'postDest'].forEach(id => { const el = document.getElementById(id); CAMPUS_STOPS.forEach(s => el.add(new Option(s.name, s.id))); });
+      document.getElementById('plannerOrigin').value = 'VIT_GATE'; document.getElementById('plannerDest').value = 'PUNE_JN'; document.getElementById('postOrigin').value = 'VIT_GATE'; document.getElementById('postDest').value = 'PUNE_JN';
+      
+      const qContainer = document.getElementById('quickAccountsList');
+      if (userHashTable.count === 0) {
+        // Fallback seed if totally empty
+        registerUserInDataStructures({prn:124101,name:'Aarav K',email:'a@vit.edu',password:'pass',dept:'CS',year:'SY',gender:'M'});
+      }
+      qContainer.innerHTML = userHashTable.getAllValues().map(u => `<button type="button" onclick="quickFillLogin(${u.prn})" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-black text-xs font-bold text-white transition">${u.name.split(' ')[0]}</button>`).join('');
+      
+      await pollServerState(true);
+      const gate = document.getElementById('authGateOverlay');
+      if (loggedInUserPrn && userHashTable.search(loggedInUserPrn).found) { gate.classList.add('hidden'); refreshAllViews(); } else { gate.classList.remove('hidden'); }
+      setInterval(() => pollServerState(false), 1000);
+    }
+
+    function switchAuthMode(mode) {
+      document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('signupForm').classList.toggle('hidden', mode === 'login');
+      document.getElementById('authTabLogin').className = mode === 'login' ? 'px-6 py-2 rounded-lg text-sm font-bold bg-white text-gray-900 shadow-sm transition' : 'px-6 py-2 rounded-lg text-sm font-bold text-gray-500 hover:text-gray-900 transition';
+      document.getElementById('authTabSignup').className = mode === 'signup' ? 'px-6 py-2 rounded-lg text-sm font-bold bg-white text-gray-900 shadow-sm transition' : 'px-6 py-2 rounded-lg text-sm font-bold text-gray-500 hover:text-gray-900 transition';
+    }
+    
+    function quickFillLogin(prn) { switchAuthMode('login'); document.getElementById('loginIdentifier').value=prn; document.getElementById('loginPassword').value='pass'; }
+    
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault(); await pollServerState(false);
+      const id = document.getElementById('loginIdentifier').value.trim(), pwd = document.getElementById('loginPassword').value;
+      const u = /^\d+$/.test(id) ? userHashTable.search(Number(id)).value : userHashTable.getAllValues().find(x => x.email.toLowerCase() === id.toLowerCase());
+      if (!u) return showToast('Error', 'Account not found.');
+      if ((u.password || 'pass') !== pwd) return showToast('Error', 'Wrong password.');
+      loggedInUserPrn = u.prn; sessionStorage.setItem('campuspool_session_prn', u.prn);
+      document.getElementById('authGateOverlay').classList.add('hidden'); refreshAllViews(); showToast('Welcome', u.name);
+    });
+
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault(); await pollServerState(false);
+      const prn = Number(document.getElementById('regPrn').value), pwd = document.getElementById('regPassword').value;
+      if (userHashTable.search(prn).found) return showToast('Error', 'PRN exists');
+      const u = registerUserInDataStructures({ prn, name: document.getElementById('regName').value, email: document.getElementById('regEmail').value, password: pwd, role: document.getElementById('regRole').value, dept: document.getElementById('regDept').value, year: document.getElementById('regYear').value, div: document.getElementById('regDiv').value, gender: document.getElementById('regGender').value });
+      loggedInUserPrn = u.prn; sessionStorage.setItem('campuspool_session_prn', u.prn);
+      document.getElementById('authGateOverlay').classList.add('hidden'); refreshAllViews(); await pushStateToServer('Registered account'); showToast('Success', 'Account created.');
+    });
+
+    function logoutCurrentUser() { loggedInUserPrn = null; sessionStorage.removeItem('campuspool_session_prn'); document.getElementById('authGateOverlay').classList.remove('hidden'); }
+    if (syncChannel) syncChannel.onmessage = (ev) => applyRemoteState(ev.data, true);
+
+    window.addEventListener('DOMContentLoaded', bootstrapPlatform);
+  </script>
+</body>
+</html>

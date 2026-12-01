@@ -1,0 +1,291 @@
+{
+  "version": 1793119828683,
+  "lastActor": "Easshan Parab",
+  "lastAction": "Declined a seat request",
+  "users": [
+    {
+      "prn": 124102,
+      "name": "Riya Deshmukh",
+      "email": "riya.deshmukh@vit.edu",
+      "password": "pass",
+      "role": "Student",
+      "dept": "CS",
+      "year": "SY",
+      "div": "A",
+      "gender": "F",
+      "rating": 4.95,
+      "friends": [
+        124101,
+        124103,
+        124104
+      ]
+    },
+    {
+      "prn": 124103,
+      "name": "Kabir Joshi",
+      "email": "kabir.joshi@vit.edu",
+      "password": "pass",
+      "role": "Student",
+      "dept": "IT",
+      "year": "SY",
+      "div": "B",
+      "gender": "M",
+      "rating": 4.8,
+      "friends": [
+        124101,
+        124102
+      ]
+    },
+    {
+      "prn": 124104,
+      "name": "Ananya Nair",
+      "email": "ananya.nair@vit.edu",
+      "password": "pass",
+      "role": "Student",
+      "dept": "ENTC",
+      "year": "TY",
+      "div": "A",
+      "gender": "F",
+      "rating": 4.85,
+      "friends": [
+        124102
+      ]
+    },
+    {
+      "prn": 124105,
+      "name": "Rohan Patil",
+      "email": "rohan.patil@vit.edu",
+      "password": "pass",
+      "role": "Student",
+      "dept": "CS",
+      "year": "SY",
+      "div": "B",
+      "gender": "M",
+      "rating": 4.75,
+      "friends": [
+        124101
+      ]
+    },
+    {
+      "prn": 1251070362,
+      "name": "Easshan Parab",
+      "email": "easshan.1251070362@vit.edu",
+      "password": "parab",
+      "role": "Student",
+      "dept": "CS",
+      "year": "SY",
+      "div": "A",
+      "gender": "M",
+      "rating": 5,
+      "friends": [
+        1251070707
+      ]
+    },
+    {
+      "prn": 900201,
+      "name": "Prof. S. Gokhale",
+      "email": "s.gokhale@vit.edu",
+      "password": "pass",
+      "role": "Faculty",
+      "dept": "CS",
+      "year": "Faculty",
+      "div": "A",
+      "gender": "M",
+      "rating": 5,
+      "friends": [
+        124101
+      ]
+    },
+    {
+      "prn": 1251070707,
+      "name": "Aryan Harak",
+      "email": "aryan.1251070707@vit.edu",
+      "password": "aryan",
+      "role": "Student",
+      "dept": "CS",
+      "year": "SY",
+      "div": "A",
+      "gender": "M",
+      "rating": 5,
+      "friends": [
+        1251070362
+      ]
+    },
+    {
+      "prn": 124101,
+      "name": "Aarav Kulkarni",
+      "email": "aarav.kulkarni@vit.edu",
+      "password": "pass",
+      "role": "Student",
+      "dept": "CS",
+      "year": "SY",
+      "div": "A",
+      "gender": "M",
+      "rating": 4.9,
+      "friends": [
+        124102,
+        124103,
+        124105
+      ]
+    }
+  ],
+  "rides": [
+    {
+      "id": 501,
+      "driverPrn": 124101,
+      "origin": "VIT_GATE",
+      "dest": "PUNE_JN",
+      "timeStr": "17:30",
+      "vehicle": "Cab",
+      "seatsLeft": 3,
+      "totalSeats": 4,
+      "restriction": "ALL",
+      "urgency": 1,
+      "note": "Evening Shatabdi / Intercity train drop",
+      "departureMinutes": 1050,
+      "distanceKm": 9,
+      "routePath": [
+        "VIT_GATE",
+        "BIBWEWADI",
+        "SWARGATE",
+        "PUNE_JN"
+      ],
+      "soloFare": 161,
+      "fare": 40
+    },
+    {
+      "id": 502,
+      "driverPrn": 124102,
+      "origin": "HOSTEL",
+      "dest": "KOTHRUD",
+      "timeStr": "18:00",
+      "vehicle": "Cab",
+      "seatsLeft": 2,
+      "totalSeats": 3,
+      "restriction": "GIRLS_ONLY",
+      "urgency": 2,
+      "note": "Direct drop via Swargate Metro",
+      "departureMinutes": 1080,
+      "distanceKm": 11.3,
+      "routePath": [
+        "HOSTEL",
+        "BIBWEWADI",
+        "SWARGATE",
+        "KOTHRUD"
+      ],
+      "soloFare": 193,
+      "fare": 64
+    },
+    {
+      "id": 8213,
+      "driverPrn": 1251070707,
+      "origin": "VIT_GATE",
+      "dest": "HOSTEL",
+      "timeStr": "18:00",
+      "vehicle": "Auto",
+      "seatsLeft": 1,
+      "totalSeats": 2,
+      "restriction": "ALL",
+      "urgency": 2,
+      "note": "Verified campus commute pool",
+      "departureMinutes": 1080,
+      "distanceKm": 1.2,
+      "routePath": [
+        "VIT_GATE",
+        "HOSTEL"
+      ],
+      "soloFare": 39,
+      "fare": 20
+    },
+    {
+      "id": 503,
+      "driverPrn": 124103,
+      "origin": "VIT_GATE",
+      "dest": "SWARGATE",
+      "timeStr": "08:15",
+      "vehicle": "Bike",
+      "seatsLeft": 1,
+      "totalSeats": 1,
+      "restriction": "FRIENDS_FOAF",
+      "urgency": 1,
+      "note": "Morning 8:30 AM lab commute, extra helmet available",
+      "departureMinutes": 495,
+      "distanceKm": 4.7,
+      "routePath": [
+        "VIT_GATE",
+        "BIBWEWADI",
+        "SWARGATE"
+      ],
+      "soloFare": 48,
+      "fare": 24
+    },
+    {
+      "id": 504,
+      "driverPrn": 124105,
+      "origin": "KATRAJ",
+      "dest": "VIT_GATE",
+      "timeStr": "08:00",
+      "vehicle": "Auto",
+      "seatsLeft": 2,
+      "totalSeats": 3,
+      "restriction": "SAME_BRANCH",
+      "urgency": 2,
+      "note": "Daily morning shared auto from Katraj Chowk",
+      "departureMinutes": 480,
+      "distanceKm": 3.4,
+      "routePath": [
+        "KATRAJ",
+        "VIT_GATE"
+      ],
+      "soloFare": 66,
+      "fare": 22
+    },
+    {
+      "id": 505,
+      "driverPrn": 900201,
+      "origin": "VIT_GATE",
+      "dest": "VIMAN",
+      "timeStr": "17:00",
+      "vehicle": "Cab",
+      "seatsLeft": 3,
+      "totalSeats": 4,
+      "restriction": "FACULTY_ONLY",
+      "urgency": 3,
+      "note": "Staff carpool towards Pune Airport / Viman Nagar",
+      "departureMinutes": 1020,
+      "distanceKm": 16.8,
+      "routePath": [
+        "VIT_GATE",
+        "BIBWEWADI",
+        "SWARGATE",
+        "PUNE_JN",
+        "VIMAN"
+      ],
+      "soloFare": 270,
+      "fare": 68
+    }
+  ],
+  "requests": [],
+  "history": [
+    {
+      "refId": 55267,
+      "rideId": 8213,
+      "passengerPrn": 1251070362,
+      "driverPrn": 1251070707,
+      "routeLabel": "VIT Main Gate \u2192 Hostel Block",
+      "timeStr": "Departs 18:00",
+      "fare": 20,
+      "vehicle": "Auto"
+    },
+    {
+      "refId": 301,
+      "rideId": 490,
+      "passengerPrn": 124102,
+      "driverPrn": 124101,
+      "routeLabel": "VIT Main Gate \u2192 Swargate Metro",
+      "timeStr": "Yesterday, 18:10",
+      "fare": 32,
+      "vehicle": "Cab"
+    }
+  ]
+}
