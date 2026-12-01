@@ -3,11 +3,13 @@ import sys
 import json
 import time
 import zipfile
+import threading
 import subprocess
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 DB_FILE = "campuspool_live_db.json"
 ZIP_FILE = "CampusPool_Project.zip"
+DB_LOCK = threading.Lock()
 
 DEFAULT_USERS = [
     {"prn": 124101, "name": "Aarav Kulkarni", "email": "aarav.kulkarni@vit.edu", "password": "pass", "role": "Student", "dept": "CS", "year": "SY", "div": "A", "gender": "M", "rating": 4.9, "friends": [124102, 124103, 124105]},
@@ -112,18 +114,32 @@ class CampusPoolBackend(SimpleHTTPRequestHandler):
         self._send_json(200, {"ok": True})
 
     def do_GET(self):
+        if self.path.startswith("/api/health"):
+            exe = "campuspool_engine.exe" if os.name == "nt" else "./campuspool_engine"
+            self._send_json(200, {"ok": True, "cppEngineReady": os.path.exists(exe)})
+            return
+
         if self.path.startswith("/api/state"):
-            self._send_json(200, load_db())
+            with DB_LOCK:
+                data = load_db()
+            self._send_json(200, data)
             return
 
         if self.path.startswith("/api/cpp-engine"):
             exe = "campuspool_engine.exe" if os.name == "nt" else "./campuspool_engine"
             if os.path.exists(exe):
-                res = subprocess.run([exe, "--json"], capture_output=True, text=True)
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json")
-                self.end_headers()
-                self.wfile.write(res.stdout.encode("utf-8"))
+                try:
+                    res = subprocess.run([exe, "--json"], capture_output=True, text=True, timeout=5)
+                    if res.returncode == 0 and res.stdout.strip():
+                        self.send_response(200)
+                        self.send_header("Content-Type", "application/json")
+                        self.send_header("Cache-Control", "no-store")
+                        self.end_headers()
+                        self.wfile.write(res.stdout.encode("utf-8"))
+                    else:
+                        self._send_json(500, {"error": "C++ engine execution failed", "stderr": res.stderr})
+                except Exception as e:
+                    self._send_json(500, {"error": str(e)})
             else:
                 self._send_json(404, {"error": "Compile campuspool_engine.cpp first"})
             return
@@ -145,28 +161,39 @@ class CampusPoolBackend(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         if self.path.startswith("/api/sync"):
-            content_length = int(self.headers.get("Content-Length", 0))
-            raw_body = self.rfile.read(content_length).decode("utf-8")
-            incoming = json.loads(raw_body)
+            try:
+                content_length = int(self.headers.get("Content-Length", 0))
+                if content_length <= 0 or content_length > 2_000_000:
+                    self._send_json(400, {"error": "Invalid Content-Length"})
+                    return
+                raw_body = self.rfile.read(content_length).decode("utf-8")
+                incoming = json.loads(raw_body)
+                if not isinstance(incoming, dict):
+                    self._send_json(400, {"error": "Payload must be a JSON object"})
+                    return
+            except Exception as e:
+                self._send_json(400, {"error": f"Invalid JSON payload: {e}"})
+                return
 
-            db = load_db()
-            db["version"] = int(time.time() * 1000)
-            db["lastActor"] = incoming.get("actor", "Campus Member")
-            db["lastAction"] = incoming.get("action", "Updated state")
+            with DB_LOCK:
+                db = load_db()
+                db["version"] = int(time.time() * 1000)
+                db["lastActor"] = str(incoming.get("actor", "Campus Member"))[:80]
+                db["lastAction"] = str(incoming.get("action", "Updated state"))[:120]
 
-            # Merge users by PRN so registered accounts are NEVER lost
-            if incoming.get("users") is not None:
-                db["users"] = merge_users_by_prn(db.get("users"), incoming["users"])
-            if incoming.get("rides") is not None:
-                db["rides"] = incoming["rides"]
-            if incoming.get("requests") is not None:
-                db["requests"] = incoming["requests"]
-            if incoming.get("history") is not None:
-                db["history"] = incoming["history"]
+                # Merge users by PRN so registered accounts are NEVER lost
+                if incoming.get("users") is not None:
+                    db["users"] = merge_users_by_prn(db.get("users"), incoming["users"])
+                if incoming.get("rides") is not None:
+                    db["rides"] = incoming["rides"]
+                if incoming.get("requests") is not None:
+                    db["requests"] = incoming["requests"]
+                if incoming.get("history") is not None:
+                    db["history"] = incoming["history"]
 
-            save_db(db)
-            print(f"[SAVED TO DISK] {db['lastActor']} -> {db['lastAction']} | Users: {len(db['users'])} | Rides: {len(db['rides'])}")
-            self._send_json(200, {"ok": True, "version": db["version"], "users": db["users"]})
+                save_db(db)
+                print(f"[SAVED TO DISK] {db['lastActor']} -> {db['lastAction']} | Users: {len(db['users'])} | Rides: {len(db['rides'])}")
+                self._send_json(200, {"ok": True, "version": db["version"], "users": db["users"]})
             return
 
         self._send_json(404, {"error": "Unknown endpoint"})

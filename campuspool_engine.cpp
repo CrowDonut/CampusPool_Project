@@ -71,9 +71,15 @@ struct HistoryEntry {
 };
 
 int parseTimeToMinutes(const string& t) {
-    int h = stoi(t.substr(0, 2));
-    int m = stoi(t.substr(3, 2));
-    return h * 60 + m;
+    if (t.size() < 5 || t[2] != ':') return 0;
+    try {
+        int h = stoi(t.substr(0, 2));
+        int m = stoi(t.substr(3, 2));
+        if (h < 0 || h > 23 || m < 0 || m > 59) return 0;
+        return h * 60 + m;
+    } catch (...) {
+        return 0;
+    }
 }
 
 // ============================================================================
@@ -99,6 +105,18 @@ private:
 public:
     UserHashTable() : totalUsers(0) {
         for (int i = 0; i < TABLE_SIZE; ++i) buckets[i] = nullptr;
+    }
+
+    ~UserHashTable() {
+        for (int i = 0; i < TABLE_SIZE; ++i) {
+            HashNode* curr = buckets[i];
+            while (curr) {
+                HashNode* next = curr->next;
+                delete curr;
+                curr = next;
+            }
+            buckets[i] = nullptr;
+        }
     }
 
     bool insertOrUpdate(const User& u) {
@@ -276,12 +294,21 @@ public:
     }
 
     void addFriendship(int prnA, int prnB) {
+        if (prnA == prnB) return;
         ensureMember(prnA);
         ensureMember(prnB);
         int a = findIndex(prnA);
         int b = findIndex(prnB);
-        nodes[a].friends.push_back(prnB);
-        nodes[b].friends.push_back(prnA);
+        bool existsAB = false;
+        for (int f : nodes[a].friends) {
+            if (f == prnB) { existsAB = true; break; }
+        }
+        if (!existsAB) nodes[a].friends.push_back(prnB);
+        bool existsBA = false;
+        for (int f : nodes[b].friends) {
+            if (f == prnA) { existsBA = true; break; }
+        }
+        if (!existsBA) nodes[b].friends.push_back(prnA);
     }
 
     // Breadth-First Search (BFS) to find social connection degree (hops)
@@ -383,6 +410,15 @@ private:
 public:
     JoinRequestQueue() : frontNode(nullptr), rearNode(nullptr), count(0) {}
 
+    ~JoinRequestQueue() {
+        while (frontNode) {
+            QNode* temp = frontNode;
+            frontNode = frontNode->next;
+            delete temp;
+        }
+        rearNode = nullptr;
+    }
+
     void enqueue(const JoinRequest& req) {
         QNode* node = new QNode(req);
         if (!rearNode) {
@@ -420,6 +456,14 @@ private:
 
 public:
     UndoStack() : topNode(nullptr), count(0) {}
+
+    ~UndoStack() {
+        while (topNode) {
+            StackNode* temp = topNode;
+            topNode = topNode->next;
+            delete temp;
+        }
+    }
 
     void push(const string& desc) {
         StackNode* node = new StackNode(desc);
@@ -474,8 +518,20 @@ private:
         if (node->departureMinutes < highMins) rangeQueryRec(node->right, lowMins, highMins, out);
     }
 
+    void freeRec(BSTNode* node) {
+        if (!node) return;
+        freeRec(node->left);
+        freeRec(node->right);
+        delete node;
+    }
+
 public:
     RideTimeBST() : root(nullptr) {}
+
+    ~RideTimeBST() {
+        freeRec(root);
+        root = nullptr;
+    }
 
     void insert(const Ride& r) {
         root = insertRec(root, r.departureMinutes, r);
@@ -507,9 +563,20 @@ private:
         return created;
     }
 
+    void freeTree(TreeNode* node) {
+        if (!node) return;
+        for (auto* c : node->children) freeTree(c);
+        delete node;
+    }
+
 public:
     CollegeHierarchyTree() {
         root = new TreeNode("VIT Pune");
+    }
+
+    ~CollegeHierarchyTree() {
+        freeTree(root);
+        root = nullptr;
     }
 
     void insertMember(const User& u) {
@@ -551,6 +618,15 @@ private:
 
 public:
     RideHistoryLinkedList() : head(nullptr), tail(nullptr), length(0) {}
+
+    ~RideHistoryLinkedList() {
+        while (head) {
+            ListNode* temp = head;
+            head = head->next;
+            delete temp;
+        }
+        tail = nullptr;
+    }
 
     void append(const HistoryEntry& entry) {
         ListNode* node = new ListNode(entry);
@@ -702,8 +778,26 @@ int main(int argc, char* argv[]) {
 
     // JSON OUTPUT MODE FOR BACKEND BRIDGE
     if (argc > 1 && string(argv[1]) == "--json") {
-        cout << "{\"status\":\"ok\",\"engine\":\"C++17 DS-I Engine\",\"verifiedUsers\":" << initialUsers.size()
-             << ",\"activeRides\":" << allRides.size() << "}\n";
+        vector<string> samplePath;
+        double sampleDist = routeGraph.dijkstraShortestPath("VIT_GATE", "PUNE_JN", &samplePath);
+        int sampleHops = trustGraph.bfsConnectionDegree(124101, 124104);
+        cout << "{"
+             << "\"status\":\"ok\","
+             << "\"engine\":\"C++17 DS-I Engine\","
+             << "\"verifiedUsers\":" << initialUsers.size() << ","
+             << "\"activeRides\":" << allRides.size() << ","
+             << "\"dijkstraSampleKm\":" << fixed << setprecision(1) << sampleDist << ","
+             << "\"bfsHopsSample\":" << sampleHops << ","
+             << "\"dataStructures\":["
+             << "\"Separate Chaining Hash Table (O(1) avg)\","
+             << "\"Weighted Graph + Dijkstra Shortest Path\","
+             << "\"Social Trust Graph + BFS Hops\","
+             << "\"Min-Heap Priority Queue\","
+             << "\"FIFO Linked Queue & LIFO Undo Stack\","
+             << "\"Departure Time BST (Range Query) & N-ary Hierarchy Tree\","
+             << "\"Singly Linked List & MergeSort / QuickSort\""
+             << "]"
+             << "}\n";
         return 0;
     }
 
@@ -714,11 +808,12 @@ int main(int argc, char* argv[]) {
         cout << "=========================================================\n";
         cout << "1. Register New Campus ID (Insert into Hash Table & Tree)\n";
         cout << "2. Login with Existing PRN\nChoice: ";
-        int ch;
+        int ch = 0;
         if (cin >> ch && ch == 1) {
             User nu;
             cout << "Enter Numeric PRN (e.g. 124108): "; cin >> nu.prn;
-            cout << "Enter First Name: "; cin >> nu.name;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Enter Full Name: "; getline(cin, nu.name);
             cout << "Enter College Email: "; cin >> nu.email;
             cout << "Create Password: "; cin >> nu.password;
             cout << "Department (CS/IT/ENTC/Mech): "; cin >> nu.dept;
@@ -726,7 +821,61 @@ int main(int argc, char* argv[]) {
             nu.role = "Student"; nu.div = "A"; nu.gender = 'M'; nu.rating = 5.0;
             userTable.insertOrUpdate(nu);
             hierarchyTree.insertMember(nu);
-            cout << "\n[SUCCESS] Registered " << nu.name << " (PRN " << nu.prn << ") in Hash Table Bucket #" << (nu.prn % 11) << "!\n";
+            trustGraph.ensureMember(nu.prn);
+            cout << "\n[SUCCESS] Registered " << nu.name << " (PRN " << nu.prn
+                 << ") in Hash Table Bucket #" << (abs(nu.prn) % 11) << "!\n";
+        } else if (ch == 2) {
+            int prn = 0;
+            string pwd;
+            cout << "Enter Numeric PRN (e.g. 124101): "; cin >> prn;
+            cout << "Enter Password (default 'pass'): "; cin >> pwd;
+            User* logged = userTable.authenticate(prn, pwd);
+            if (logged) {
+                cout << "\n[WELCOME] Authenticated " << logged->name << " (" << logged->dept << " - " << logged->year << ")\n";
+            } else {
+                cout << "\n[AUTH FAILED] Invalid PRN or password. Continuing to DS-I report...\n";
+            }
+        }
+
+        int menuOp = 0;
+        while (true) {
+            cout << "\n--- Interactive DS-I Menu ---\n"
+                 << "1. Shortest Route (Dijkstra)\n"
+                 << "2. Search Rides by Time Window (BST)\n"
+                 << "3. Check Friend Hops (BFS)\n"
+                 << "4. Show Full DS-I Report & Exit\n"
+                 << "Select: ";
+            if (!(cin >> menuOp) || menuOp == 4) break;
+            if (menuOp == 1) {
+                string o, d;
+                cout << "Stops: VIT_GATE, HOSTEL, BIBWEWADI, KATRAJ, SWARGATE, KOTHRUD, PUNE_JN, VIMAN\n";
+                cout << "Origin ID: "; cin >> o;
+                cout << "Dest ID: "; cin >> d;
+                vector<string> rPath;
+                double km = routeGraph.dijkstraShortestPath(o, d, &rPath);
+                if (rPath.empty() || km >= 1e8) cout << "  No valid route found.\n";
+                else {
+                    cout << "  Shortest Path (" << fixed << setprecision(1) << km << " km): ";
+                    for (size_t i = 0; i < rPath.size(); ++i) cout << rPath[i] << (i + 1 < rPath.size() ? " -> " : "\n");
+                }
+            } else if (menuOp == 2) {
+                string sT, eT;
+                cout << "Start time (HH:MM): "; cin >> sT;
+                cout << "End time (HH:MM): "; cin >> eT;
+                vector<Ride> found = timeBST.searchByTimeWindow(sT, eT);
+                cout << "  Found " << found.size() << " ride(s):\n";
+                for (const auto& r : found) {
+                    cout << "  - " << r.timeStr << " | Ride #" << r.id << ": " << routeGraph.getStopName(r.originId)
+                         << " -> " << routeGraph.getStopName(r.destId) << " (Rs." << r.splitFare << ")\n";
+                }
+            } else if (menuOp == 3) {
+                int p1, p2;
+                cout << "PRN 1: "; cin >> p1;
+                cout << "PRN 2: "; cin >> p2;
+                int h = trustGraph.bfsConnectionDegree(p1, p2);
+                if (h >= 999) cout << "  No connection path.\n";
+                else cout << "  Connection degree: " << h << " hop(s)\n";
+            }
         }
     }
 

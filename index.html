@@ -212,6 +212,10 @@
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l4-4m-4 4l4 4" /></svg>
         </button>
 
+        <button onclick="openDsEngineModal()" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100 transition">
+          DS-I Engine
+        </button>
+
         <button onclick="openDirectoryModal()" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-gray-200 text-gray-600 hover:border-gray-300 transition">
           Directory
         </button>
@@ -457,7 +461,7 @@
           <div>
             <label class="block text-xs font-bold text-gray-500 mb-1.5">Vehicle</label>
             <select id="postVehicle" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-3 text-sm font-semibold outline-none">
-              <option value="Cab">Cab/Auto</option><option value="Bike">Bike</option>
+              <option value="Cab">Cab</option><option value="Auto">Auto</option><option value="Bike">Bike</option>
             </select>
           </div>
           <div>
@@ -466,17 +470,31 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-gray-500 mb-1.5">Who can join?</label>
-          <select id="postRestriction" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold outline-none">
-            <option value="ALL">Anyone Verified</option>
-            <option value="FRIENDS_FOAF">Friends & Classmates</option>
-            <option value="SAME_BRANCH">My Department & Year</option>
-            <option value="GIRLS_ONLY">Women Only</option>
-          </select>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1.5">Who can join?</label>
+            <select id="postRestriction" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold outline-none">
+              <option value="ALL">Anyone Verified</option>
+              <option value="FRIENDS_FOAF">Friends & Classmates</option>
+              <option value="SAME_BRANCH">My Department & Year</option>
+              <option value="GIRLS_ONLY">Women Only</option>
+              <option value="FACULTY_ONLY">Faculty Only</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1.5">Urgency (Min-Heap)</label>
+            <select id="postUrgency" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold outline-none">
+              <option value="1">Urgent (Exam / Train)</option>
+              <option value="2" selected>Daily Class</option>
+              <option value="3">Flexible</option>
+            </select>
+          </div>
         </div>
-        
-        <input type="hidden" id="postUrgency" value="2" />
+
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1.5">Pickup Note (optional)</label>
+          <input type="text" id="postNote" maxlength="100" placeholder="e.g. Leaving from VIT Main Gate cabin" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold outline-none" />
+        </div>
 
         <button type="submit" class="w-full py-4 rounded-xl bg-gray-900 hover:bg-black text-white font-bold text-sm shadow-md transition mt-2">Publish Ride</button>
       </form>
@@ -499,6 +517,24 @@
       <div id="verifyResultCard" class="mb-4"></div>
       <div class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Campus Directory</div>
       <div id="registeredMembersList" class="max-h-60 overflow-y-auto space-y-2 pr-2"></div>
+    </div>
+  </div>
+
+  <!-- DS-I Engine Inspector Modal -->
+  <div id="dsEngineModal" class="fixed inset-0 z-50 hidden bg-gray-900/40 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
+    <div class="bg-white rounded-[2rem] max-w-2xl w-full p-8 shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h3 class="text-xl font-extrabold text-gray-900">C++17 DS-I Engine & Live Structures</h3>
+          <p class="text-xs text-gray-500 mt-0.5">Live telemetry from <code class="font-mono text-brand-700">/api/cpp-engine</code> and active in-memory data structures</p>
+        </div>
+        <button onclick="closeDsEngineModal()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200">✕</button>
+      </div>
+      <div id="dsEngineContent" class="space-y-4 text-sm text-gray-700">Loading...</div>
+      <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between">
+        <a href="/download-zip" class="px-4 py-2 rounded-xl bg-gray-900 hover:bg-black text-white text-xs font-bold transition">Download Full Project ZIP</a>
+        <button onclick="closeDsEngineModal()" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition">Close</button>
+      </div>
     </div>
   </div>
 
@@ -769,6 +805,9 @@
     // -------------------------------------------------------------------------
     // 3. UPDATED MODERN UI RENDERING LOGIC
     // -------------------------------------------------------------------------
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
     function stopName(id) { const s = routeGraph.nodes.get(id); return s ? s.name : id; }
     function getActiveUser() { return (loggedInUserPrn ? userHashTable.search(loggedInUserPrn).value : null) || userHashTable.getAllValues()[0]; }
 
@@ -789,11 +828,13 @@
         return;
       }
 
+      const pendingList = seatRequestQueue.toArray();
       container.innerHTML = rides.map(ride => {
         const driver = userHashTable.search(ride.driverPrn).value || { name: 'Member', dept: 'CS', year: 'SY', rating: 4.8, prn: ride.driverPrn };
         const hop = degreeMap.has(ride.driverPrn) ? degreeMap.get(ride.driverPrn) : Infinity;
         const elig = evaluateRideEligibility(ride, activeUser, degreeMap);
-        const canBook = elig.allowed && ride.seatsLeft > 0 && ride.driverPrn !== activeUser.prn;
+        const alreadyRequested = pendingList.some(rq => rq.rideId === ride.id && rq.passengerPrn === activeUser.prn);
+        const canBook = elig.allowed && ride.seatsLeft > 0 && ride.driverPrn !== activeUser.prn && !alreadyRequested;
 
         // Restriction badge logic
         let restBadge = '';
@@ -801,33 +842,36 @@
         else if (ride.restriction === 'SAME_BRANCH') restBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700">Same Cohort</span>`;
         else if (ride.restriction === 'GIRLS_ONLY') restBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-pink-50 text-pink-700">Women Only</span>`;
         else if (ride.restriction === 'FACULTY_ONLY') restBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700">Faculty</span>`;
+        const urgBadge = ride.urgency === 1 ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-50 text-red-600">Urgent</span>` : '';
 
-        const driverInitials = driver.name.split(' ').map(n=>n[0]).join('').substring(0,2);
+        const driverInitials = escapeHtml(driver.name.split(' ').map(n=>n[0]).join('').substring(0,2));
         const stops = (ride.routePath || []).map(stopName).join(' · ');
 
         return `
           <article class="ride-card bg-white rounded-[1.5rem] p-5 md:p-6 border border-gray-100 flex flex-col md:flex-row justify-between gap-6 relative shadow-sm">
             <div class="flex-1 space-y-4">
-              <div class="flex items-center gap-3">
-                <span class="text-xl font-bold text-gray-900 tracking-tight">${ride.timeStr}</span>
+              <div class="flex items-center gap-3 flex-wrap">
+                <span class="text-xl font-bold text-gray-900 tracking-tight">${escapeHtml(ride.timeStr)}</span>
+                ${urgBadge}
                 ${restBadge}
                 ${hop === 1 ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-brand-50 text-brand-700 border border-brand-100">1st Degree Friend</span>` : ''}
               </div>
               
               <div>
                 <h3 class="text-xl font-extrabold text-gray-900 flex items-center gap-2">
-                  ${stopName(ride.origin)} 
+                  ${escapeHtml(stopName(ride.origin))} 
                   <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-                  ${stopName(ride.dest)}
+                  ${escapeHtml(stopName(ride.dest))}
                 </h3>
-                <p class="text-[11px] text-gray-400 font-medium mt-1 uppercase tracking-wide truncate max-w-sm" title="${stops}">VIA ${stops}</p>
+                <p class="text-[11px] text-gray-400 font-medium mt-1 uppercase tracking-wide truncate max-w-sm" title="${escapeHtml(stops)}">VIA ${escapeHtml(stops)}</p>
+                ${ride.note ? `<p class="text-xs text-gray-600 mt-1.5 bg-gray-50 inline-block px-2.5 py-1 rounded-lg">${escapeHtml(ride.note)}</p>` : ''}
               </div>
 
               <div class="flex items-center gap-3 pt-2">
                 <div class="w-8 h-8 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-xs font-bold">${driverInitials}</div>
                 <div>
-                  <div class="text-sm font-bold text-gray-900">${driver.name} <span class="text-amber-500 ml-1">★ ${driver.rating}</span></div>
-                  <div class="text-xs text-gray-500">${driver.dept} • ${driver.year}</div>
+                  <div class="text-sm font-bold text-gray-900">${escapeHtml(driver.name)} <span class="text-amber-500 ml-1">★ ${driver.rating}</span></div>
+                  <div class="text-xs text-gray-500">${escapeHtml(driver.dept)} • ${escapeHtml(driver.year)}</div>
                 </div>
               </div>
             </div>
@@ -835,11 +879,15 @@
             <div class="flex flex-row md:flex-col justify-between items-center md:items-end border-t md:border-t-0 border-gray-100 pt-4 md:pt-0">
               <div class="text-left md:text-right">
                 <div class="text-3xl font-black text-gray-900 tracking-tighter">₹${ride.fare}</div>
-                <div class="text-xs text-gray-500 font-medium">${ride.vehicle} • <span class="${ride.seatsLeft > 0 ? 'text-brand-600' : 'text-red-500'}">${ride.seatsLeft} seats left</span></div>
+                <div class="text-xs text-gray-500 font-medium">${escapeHtml(ride.vehicle)} • <span class="${ride.seatsLeft > 0 ? 'text-brand-600' : 'text-red-500'}">${ride.seatsLeft} seats left</span></div>
               </div>
-              ${canBook
-                ? `<button onclick="requestSeatOnRide(${ride.id})" class="px-6 py-2.5 rounded-full bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm shadow-md transition transform hover:scale-105">Book Seat</button>`
-                : `<button disabled class="px-5 py-2.5 rounded-full bg-gray-100 text-gray-400 font-bold text-sm cursor-not-allowed">${ride.driverPrn === activeUser.prn ? 'Your Ride' : (ride.seatsLeft === 0 ? 'Full' : 'Locked')}</button>`}
+              <div class="flex items-center gap-2">
+                ${ride.driverPrn === activeUser.prn
+                  ? `<button onclick="deletePostedRide(${ride.id})" class="px-4 py-2 rounded-full bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs transition">Cancel Ride</button>`
+                  : (canBook
+                    ? `<button onclick="requestSeatOnRide(${ride.id})" class="px-6 py-2.5 rounded-full bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm shadow-md transition transform hover:scale-105">Book Seat</button>`
+                    : `<button disabled class="px-5 py-2.5 rounded-full bg-gray-100 text-gray-400 font-bold text-sm cursor-not-allowed">${alreadyRequested ? 'Requested' : (ride.seatsLeft === 0 ? 'Full' : 'Locked')}</button>`)}
+              </div>
             </div>
           </article>`;
       }).join('');
@@ -930,29 +978,36 @@
     }
 
     function renderTripsAndRequestsView() {
+      const u = getActiveUser();
       const pending = seatRequestQueue.toArray();
-      document.getElementById('navRequestBadge').textContent = pending.length;
-      document.getElementById('navRequestBadge').classList.toggle('hidden', pending.length === 0);
-      document.getElementById('pendingCountPill').textContent = pending.length;
+      const myRelevant = pending.filter(req => {
+        const ride = rideHashTable.search(req.rideId).value;
+        return req.passengerPrn === u.prn || (ride && ride.driverPrn === u.prn);
+      });
+      document.getElementById('navRequestBadge').textContent = myRelevant.length;
+      document.getElementById('navRequestBadge').classList.toggle('hidden', myRelevant.length === 0);
+      document.getElementById('pendingCountPill').textContent = myRelevant.length;
       
       const qc = document.getElementById('requestQueueContainer');
-      if (pending.length === 0) {
+      if (myRelevant.length === 0) {
         qc.innerHTML = `<div class="bg-gray-50 border border-gray-100 border-dashed rounded-2xl p-8 text-center text-sm font-semibold text-gray-400">No pending requests</div>`;
       } else {
-        qc.innerHTML = pending.map(req => {
+        qc.innerHTML = myRelevant.map(req => {
           const pax = userHashTable.search(req.passengerPrn).value || { name: 'Member', prn: req.passengerPrn };
           const ride = rideHashTable.search(req.rideId).value;
           const title = ride ? `${stopName(ride.origin)} → ${stopName(ride.dest)}` : `Ride #${req.rideId}`;
+          const isDriver = ride && ride.driverPrn === u.prn;
+          const actions = isDriver
+            ? `<button onclick="rejectSeatRequest(${req.reqId})" class="w-9 h-9 rounded-full bg-gray-50 hover:bg-gray-100 flex items-center justify-center text-gray-500 font-bold transition" title="Decline">✕</button>
+               <button onclick="approveSeatRequest(${req.reqId})" class="w-9 h-9 rounded-full bg-brand-500 hover:bg-brand-600 flex items-center justify-center text-white font-bold transition" title="Approve">✓</button>`
+            : `<button onclick="cancelMySeatRequest(${req.reqId})" class="px-3 py-1.5 rounded-full bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition">Cancel</button>`;
           return `
             <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between gap-4">
               <div>
-                <div class="text-sm font-extrabold text-gray-900">${pax.name}</div>
-                <div class="text-xs font-semibold text-brand-600 mt-0.5">${title}</div>
+                <div class="text-sm font-extrabold text-gray-900">${escapeHtml(pax.name)} ${req.passengerPrn === u.prn ? '<span class="text-[10px] text-gray-400 font-semibold">(You)</span>' : ''}</div>
+                <div class="text-xs font-semibold text-brand-600 mt-0.5">${escapeHtml(title)}</div>
               </div>
-              <div class="flex gap-2">
-                <button onclick="rejectSeatRequest(${req.reqId})" class="w-9 h-9 rounded-full bg-gray-50 hover:bg-gray-100 flex items-center justify-center text-gray-500 font-bold transition">✕</button>
-                <button onclick="approveSeatRequest(${req.reqId})" class="w-9 h-9 rounded-full bg-brand-500 hover:bg-brand-600 flex items-center justify-center text-white font-bold transition">✓</button>
-              </div>
+              <div class="flex gap-2">${actions}</div>
             </div>`;
         }).join('');
       }
@@ -968,8 +1023,8 @@
           return `
             <div class="bg-white p-5 rounded-2xl border border-gray-100 flex justify-between items-center shadow-sm">
               <div>
-                <div class="text-sm font-extrabold text-gray-900">${item.routeLabel}</div>
-                <div class="text-xs text-gray-500 mt-0.5">With ${pax.name}</div>
+                <div class="text-sm font-extrabold text-gray-900">${escapeHtml(item.routeLabel)}</div>
+                <div class="text-xs text-gray-500 mt-0.5">With ${escapeHtml(pax.name)}</div>
               </div>
               <div class="text-lg font-black text-brand-600">₹${item.fare}</div>
             </div>`;
@@ -982,12 +1037,32 @@
     // -------------------------------------------------------------------------
     async function requestSeatOnRide(rideId) {
       const u = getActiveUser(), ride = rideHashTable.search(rideId).value;
-      if (!ride || ride.seatsLeft <= 0) return;
+      if (!ride || ride.seatsLeft <= 0 || ride.driverPrn === u.prn) return;
+      if (seatRequestQueue.toArray().some(r => r.rideId === rideId && r.passengerPrn === u.prn)) {
+        return showToast('Already Requested', 'Your seat request is already in the queue.');
+      }
       const req = { reqId: Math.floor(1000 + Math.random() * 9000), rideId: ride.id, passengerPrn: u.prn, requestedAt: new Date().toTimeString().slice(0,5), pickupNote: `Pickup at ${stopName(ride.origin)}` };
       seatRequestQueue.enqueue(req);
       undoStack.push({ type: 'CANCEL_REQUEST', reqId: req.reqId, label: 'Seat request' });
       refreshAllViews(); await pushStateToServer(`Requested seat to ${stopName(ride.dest)}`);
       showToast('Requested!', 'Waiting for host approval.');
+    }
+
+    async function cancelMySeatRequest(reqId) {
+      const req = seatRequestQueue.removeById(reqId); if (!req) return;
+      undoStack.push({ type: 'RESTORE_REQUEST', req, label: 'Cancelled seat request' });
+      refreshAllViews(); await pushStateToServer('Cancelled seat request');
+      showToast('Cancelled', 'Removed your seat request.');
+    }
+
+    async function deletePostedRide(rideId) {
+      const ride = rideHashTable.search(rideId).value;
+      if (!ride || ride.driverPrn !== getActiveUser().prn) return;
+      rideHashTable.remove(rideId);
+      seatRequestQueue.toArray().filter(r => r.rideId === rideId).forEach(r => seatRequestQueue.removeById(r.reqId));
+      departureBST.root = null; rideHashTable.getAllValues().forEach(rx => departureBST.insert(rx.departureMinutes, rx));
+      refreshAllViews(); await pushStateToServer(`Cancelled ride #${rideId}`);
+      showToast('Ride Cancelled', 'Your posted ride has been removed.');
     }
 
     async function approveSeatRequest(reqId) {
@@ -1016,7 +1091,7 @@
       else if (f.type === 'REVERT_APPROVAL') {
         const ride = rideHashTable.search(f.rideId).value; if (ride) ride.seatsLeft++;
         if (f.historyRefId) tripHistoryList.removeByRef(f.historyRefId); seatRequestQueue.enqueue(f.req);
-      } else if (f.type === 'DELETE_POSTED_RIDE') { rideHashTable.remove(f.rideId); rebuildRideBST(); }
+      } else if (f.type === 'DELETE_POSTED_RIDE') { rideHashTable.remove(f.rideId); departureBST.root = null; rideHashTable.getAllValues().forEach(rx => departureBST.insert(rx.departureMinutes, rx)); }
       refreshAllViews(); await pushStateToServer(`Undid: ${f.label}`); showToast('Undone', f.label);
     }
 
@@ -1024,7 +1099,7 @@
       e.preventDefault(); const u = getActiveUser(), origin = document.getElementById('postOrigin').value, dest = document.getElementById('postDest').value;
       if (origin === dest) return showToast('Invalid Route', 'Pickup and destination must differ.');
       const id = Math.floor(600 + Math.random() * 9000), s = Number(document.getElementById('postSeats').value) || 3, t = document.getElementById('postTime').value || '17:45';
-      registerRideInStructures({ id, driverPrn: u.prn, origin, dest, timeStr: t, vehicle: document.getElementById('postVehicle').value, seatsLeft: s, totalSeats: s, restriction: document.getElementById('postRestriction').value, urgency: 2, note: '' });
+      registerRideInStructures({ id, driverPrn: u.prn, origin, dest, timeStr: t, vehicle: document.getElementById('postVehicle').value, seatsLeft: s, totalSeats: s, restriction: document.getElementById('postRestriction').value, urgency: Number(document.getElementById('postUrgency').value) || 2, note: document.getElementById('postNote').value.trim() });
       undoStack.push({ type: 'DELETE_POSTED_RIDE', rideId: id, label: 'Posted ride' });
       closePostRideModal(); refreshAllViews(); await pushStateToServer(`Offered ride at ${t}`); showToast('Ride Live', `${stopName(origin)} → ${stopName(dest)} is live.`);
     });
@@ -1045,6 +1120,35 @@
     function closePostRideModal() { document.getElementById('postRideModal').classList.add('hidden'); }
     function openDirectoryModal() { document.getElementById('directoryModal').classList.remove('hidden'); renderDirectoryMembersList(); }
     function closeDirectoryModal() { document.getElementById('directoryModal').classList.add('hidden'); }
+    function closeDsEngineModal() { document.getElementById('dsEngineModal').classList.add('hidden'); }
+    async function openDsEngineModal() {
+      document.getElementById('dsEngineModal').classList.remove('hidden');
+      const box = document.getElementById('dsEngineContent');
+      const bucketsHtml = userHashTable.buckets.map((b, i) => `<div class="px-2.5 py-1.5 rounded-lg bg-gray-50 border border-gray-100 text-xs font-mono"><span class="text-gray-400">[${i}]</span> ${b.length ? b.map(n => escapeHtml(n.value.name.split(' ')[0])).join(' → ') : 'NULL'}</div>`).join('');
+      let cppHtml = '<div class="p-3 rounded-xl bg-amber-50 text-amber-800 text-xs font-semibold">Checking /api/cpp-engine...</div>';
+      try {
+        const res = await fetch('/api/cpp-engine', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          cppHtml = `<div class="p-4 rounded-2xl bg-brand-50 border border-brand-100 text-xs space-y-1.5">
+            <div class="font-extrabold text-brand-900">${escapeHtml(data.engine || 'C++17 DS-I Engine')} — Online</div>
+            <div class="text-brand-800">Verified Users: <b>${data.verifiedUsers}</b> • Active Rides: <b>${data.activeRides}</b> • Dijkstra Sample: <b>${data.dijkstraSampleKm ?? '—'} km</b> • BFS Hops: <b>${data.bfsHopsSample ?? '—'}</b></div>
+          </div>`;
+        } else {
+          cppHtml = `<div class="p-3 rounded-xl bg-amber-50 text-amber-800 text-xs font-semibold">C++ binary not compiled on this host.</div>`;
+        }
+      } catch (e) {
+        cppHtml = `<div class="p-3 rounded-xl bg-amber-50 text-amber-800 text-xs font-semibold">Offline / Local mode.</div>`;
+      }
+      box.innerHTML = `${cppHtml}
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+          <div class="p-3 rounded-xl bg-gray-50 border border-gray-100"><div class="text-lg font-black text-gray-900">${userHashTable.count}</div><div class="text-[10px] font-bold text-gray-400 uppercase">Hash Table Users</div></div>
+          <div class="p-3 rounded-xl bg-gray-50 border border-gray-100"><div class="text-lg font-black text-gray-900">${rideHashTable.count}</div><div class="text-[10px] font-bold text-gray-400 uppercase">BST Rides</div></div>
+          <div class="p-3 rounded-xl bg-gray-50 border border-gray-100"><div class="text-lg font-black text-gray-900">${seatRequestQueue.size()}</div><div class="text-[10px] font-bold text-gray-400 uppercase">FIFO Queue</div></div>
+          <div class="p-3 rounded-xl bg-gray-50 border border-gray-100"><div class="text-lg font-black text-gray-900">${undoStack.size()}</div><div class="text-[10px] font-bold text-gray-400 uppercase">Undo Stack</div></div>
+        </div>
+        <div><div class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Live Hash Table Buckets (mod 11)</div><div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">${bucketsHtml}</div></div>`;
+    }
     
     async function addFriendByPrnInput() {
       const prn = Number(document.getElementById('verifyPrnInput').value), u = getActiveUser();
@@ -1090,7 +1194,7 @@
     async function pushStateToServer(act) {
       const s = buildFullSnapshot(act); currentSyncVersion = s.version;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); if(syncChannel) syncChannel.postMessage(s); } catch(e){}
-      try { const r = await fetch('/api/sync', {method:'POST', body:JSON.stringify(s)}); if(r.ok){ const d = await r.json(); currentSyncVersion = d.version || currentSyncVersion; setServerBadge(true); } } catch(e){ setServerBadge(false); }
+      try { const r = await fetch('/api/sync', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(s)}); if(r.ok){ const d = await r.json(); currentSyncVersion = d.version || currentSyncVersion; setServerBadge(true); } } catch(e){ setServerBadge(false); }
     }
     function applyRemoteState(p, notify=true, ignoreVer=false) {
       if (!p || (!ignoreVer && p.version <= currentSyncVersion)) return;
@@ -1149,7 +1253,8 @@
       e.preventDefault(); await pollServerState(false);
       const prn = Number(document.getElementById('regPrn').value), pwd = document.getElementById('regPassword').value;
       if (userHashTable.search(prn).found) return showToast('Error', 'PRN exists');
-      const u = registerUserInDataStructures({ prn, name: document.getElementById('regName').value, email: document.getElementById('regEmail').value, password: pwd, role: document.getElementById('regRole').value, dept: document.getElementById('regDept').value, year: document.getElementById('regYear').value, div: document.getElementById('regDiv').value, gender: document.getElementById('regGender').value });
+      const friendPrns = (document.getElementById('regFriends').value || '').split(',').map(x => Number(x.trim())).filter(n => n > 0 && n !== prn);
+      const u = registerUserInDataStructures({ prn, name: document.getElementById('regName').value, email: document.getElementById('regEmail').value, password: pwd, role: document.getElementById('regRole').value, dept: document.getElementById('regDept').value, year: document.getElementById('regYear').value, div: document.getElementById('regDiv').value, gender: document.getElementById('regGender').value, friends: friendPrns });
       loggedInUserPrn = u.prn; sessionStorage.setItem('campuspool_session_prn', u.prn);
       document.getElementById('authGateOverlay').classList.add('hidden'); refreshAllViews(); await pushStateToServer('Registered account'); showToast('Success', 'Account created.');
     });
